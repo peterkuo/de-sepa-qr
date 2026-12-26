@@ -39,5 +39,8 @@ node tools/preview.mjs
 
 ## GitHub 儲存庫、Pages 與公開清單狀態
 
-- 本機倉庫：`C:\projects\webApp\de-sepa-qr`（分支 `main`）
-- 遠端與公開清單投遞狀態：將於本輪建倉、啟用 Pages 並執行 `publish-app.mjs de-sepa-qr --publish --queue` 後即時更新於下方「發布紀錄」。
+- **GitHub 儲存庫**：`https://github.com/peterkuo/de-sepa-qr`（公開、`main` 分支）
+- **GitHub Pages 正式網址**：`https://peterkuo.github.io/de-sepa-qr/`（`build_type: legacy`、`source: main /`、`https_enforced: true`）
+- **首版發布狀態**：`v001 · Beta`，已推送初始程式提交 `dfa4e0fac0d9b200c0c3f4ac62789cbfd04275c9`，GitHub Pages `deployments` 與 `pages/builds/latest` 皆回報 `built` / `success`（本機環境直連 `peterkuo.github.io` 逾時，實機／一般網路請於清單收錄前順便開頁複驗）。
+- **公開清單投遞（`webApps` 佇列）**：已透過 `node C:\projects\webApp\webapp-kit\tools\publish-app.mjs de-sepa-qr --publish --queue` 投遞至 `directory_queue`（entry `#183`）；請 `webApps` 窗口收錄時標記 **`data-region="DE"`**（(A) 類硬地區限定）與低調 **`Beta`** 標籤。
+- **Local 清單**：已執行 `catalog.mjs --add de-sepa-qr "SEPA GiroCode (DE)"` 登記。
