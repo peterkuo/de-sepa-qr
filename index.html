@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="100% offline EPC069-12 compliant SEPA QR (GiroCode) generator for Germany &amp; SEPA, validating IBAN, BIC, EUR amount, and UTF-8 remittance with SVG/PNG export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SEPA GiroCode (DE)">
+  <meta property="og:description" content="100% offline EPC069-12 SEPA QR (GiroCode) generator with IBAN checksum validation and crisp SVG/PNG export. Zero cloud upload.">
+  <title>SEPA GiroCode (DE)</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./qr.js"></script>
+  <script defer src="./epc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <div class="brand-title-row">
+          <strong id="appTitle" data-text="appTitle">SEPA GiroCode</strong>
+          <span class="region-badge" data-text="regionTag" dir="ltr">DE · EPC069-12</span>
+        </div>
+        <div class="meta-line" dir="ltr">
+          <small id="version"></small>
+          <small class="byline">by TaiOne</small>
+        </div>
+      </div>
+      <div class="header-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="panel form-panel" aria-label="Payment details">
+        <div class="quick-bar">
+          <button id="sampleBtn" type="button" class="btn-soft" data-text="sampleBtn">Load sample</button>
+          <button id="saveRecipientBtn" type="button" class="btn-soft" data-text="saveRecipientBtn">Save recipient</button>
+          <button id="clearBtn" type="button" class="btn-ghost" data-text="clear">Clear</button>
+        </div>
+
+        <div id="savedBar" class="saved-bar" hidden>
+          <span class="saved-label" data-text="savedTitle">Saved</span>
+          <div id="savedList" class="saved-list"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="recipient" data-text="recipientLabel">Recipient (Beneficiary name)</label>
+            <span id="recipientCount" class="counter" dir="ltr">0 / 70</span>
+          </div>
+          <input id="recipient" type="text" maxlength="70" autocomplete="organization" spellcheck="false" placeholder="e.g. Musterverein e.V.">
+          <p id="recipientErr" class="field-msg error" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="iban" data-text="ibanLabel">IBAN</label>
+            <span id="ibanStatus" class="status-pill" dir="ltr" hidden></span>
+          </div>
+          <input id="iban" type="text" maxlength="42" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" class="mono" placeholder="DE89 3704 0044 0532 0130 00">
+          <p id="ibanErr" class="field-msg error" role="alert" hidden></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <div class="field-head">
+              <label for="bic" data-text="bicLabel">BIC (optional)</label>
+              <span id="bicStatus" class="status-pill" dir="ltr" hidden></span>
+            </div>
+            <input id="bic" type="text" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" class="mono" placeholder="COBADEFFXXX">
+            <p id="bicErr" class="field-msg error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="amount" data-text="amountLabel">Amount (EUR, optional)</label>
+              <span id="amountStatus" class="status-pill" dir="ltr" hidden></span>
+            </div>
+            <input id="amount" type="text" inputmode="decimal" maxlength="16" autocomplete="off" dir="ltr" class="mono" placeholder="e.g. 25.00">
+            <p id="amountErr" class="field-msg error" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="remittance" data-text="remittanceLabel">Remittance text (UTF-8)</label>
+            <span id="remittanceCount" class="counter" dir="ltr">0 / 140</span>
+          </div>
+          <textarea id="remittance" rows="2" maxlength="140" placeholder="e.g. Invoice 2026-042 or Club dues"></textarea>
+          <p id="remittanceErr" class="field-msg error" role="alert" hidden></p>
+        </div>
+
+        <details id="epcDetails" class="sub-details">
+          <summary data-text="moreFieldsSummary">Optional EPC069-12 fields (Purpose, RF Reference)</summary>
+          <div class="details-body">
+            <div class="field-row">
+              <div class="field">
+                <label for="purpose" data-text="purposeLabel">Purpose code (AT-44, 4 letters)</label>
+                <input id="purpose" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" class="mono" placeholder="e.g. CHAR or GDDS">
+                <p id="purposeErr" class="field-msg error" role="alert" hidden></p>
+              </div>
+              <div class="field">
+                <div class="field-head">
+                  <label for="rfRef" data-text="rfRefLabel">Structured reference (ISO 11649 RF…)</label>
+                  <span id="rfStatus" class="status-pill" dir="ltr" hidden></span>
+                </div>
+                <input id="rfRef" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" class="mono" placeholder="e.g. RF18 5390 0754 7034">
+                <p id="rfErr" class="field-msg error" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <label for="info" data-text="infoLabel">Beneficiary note (Line 12)</label>
+                <span id="infoCount" class="counter" dir="ltr">0 / 70</span>
+              </div>
+              <input id="info" type="text" maxlength="70" autocomplete="off" placeholder="e.g. Thank you for your support">
+              <p id="infoErr" class="field-msg error" role="alert" hidden></p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel preview-panel" aria-label="GiroCode output">
+        <div class="preview-head">
+          <h2 class="preview-title" data-text="qrHeading">GiroCode preview</h2>
+          <span class="badge-muted" data-text="qrBadge" dir="ltr">EPC069-12 · ECC M</span>
+        </div>
+
+        <div id="qrStage" class="qr-stage">
+          <div id="qrEmpty" class="qr-empty">
+            <svg class="qr-placeholder-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="6" y="6" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="10" y="10" width="6" height="6" rx="1" fill="currentColor"/>
+              <rect x="28" y="6" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="32" y="10" width="6" height="6" rx="1" fill="currentColor"/>
+              <rect x="6" y="28" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="10" y="32" width="6" height="6" rx="1" fill="currentColor"/>
+              <path d="M28 28h6v6h-6zM36 28h6v6h-6zM28 36h6v6h-6zM36 36h6v6h-6z" fill="currentColor" opacity=".45"/>
+            </svg>
+            <strong data-text="qrEmptyTitle">Ready for payment details</strong>
+            <p data-text="qrEmptyHint">Enter a recipient and a valid IBAN — the GiroCode is generated 100% locally.</p>
+          </div>
+          <div id="qrBox" class="qr-box" hidden></div>
+        </div>
+
+        <div id="qrSummary" class="qr-summary" hidden>
+          <div id="summaryRecipient" class="summary-name"></div>
+          <div id="summaryIban" class="summary-iban mono" dir="ltr"></div>
+          <div id="summaryAmount" class="summary-amount mono" dir="ltr"></div>
+        </div>
+
+        <p id="payloadErr" class="field-msg error" role="alert" hidden></p>
+
+        <div class="export-actions">
+          <button id="downloadSvg" type="button" class="btn-primary" data-text="downloadSvg" disabled>Download SVG</button>
+          <button id="downloadPng" type="button" class="btn-secondary" data-text="downloadPng" disabled>Download PNG</button>
+          <button id="shareBtn" type="button" class="btn-secondary" data-text="shareBtn" disabled>Share</button>
+          <button id="copyEpcBtn" type="button" class="btn-soft" data-text="copyEpcBtn" disabled>Copy EPC text</button>
+        </div>
+
+        <details id="payloadDetails" class="sub-details">
+          <summary>
+            <span data-text="payloadSummary">Inspect EPC069-12 payload</span>
+            <span id="bytesBadge" class="counter" dir="ltr">0 / 331 bytes</span>
+          </summary>
+          <pre id="payloadPreview" class="payload-pre mono" dir="ltr"></pre>
+        </details>
+
+        <p class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="helpIntroTitle">About SEPA GiroCode (Germany / SEPA)</h3>
+      <p data-rich="helpIntro"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpGuideTitle">Usage &amp; Privacy</h3>
+      <p data-rich="helpGuide"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpRegionTitle">Scope &amp; Disclaimer</h3>
+      <p data-rich="helpRegion"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpShortcutsTitle">Keyboard shortcuts</h3>
+      <p data-rich="helpShortcuts"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="de-sepa-qr.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-sepa-qr&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden></button>
+  </div>
+</body>
+</html>
