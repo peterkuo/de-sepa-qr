@@ -44,3 +44,5 @@ node tools/preview.mjs
 - **首版發布狀態**：`v001 · Beta`，已推送初始程式提交 `dfa4e0fac0d9b200c0c3f4ac62789cbfd04275c9`，GitHub Pages `deployments` 與 `pages/builds/latest` 皆回報 `built` / `success`（本機環境直連 `peterkuo.github.io` 逾時，實機／一般網路請於清單收錄前順便開頁複驗）。
 - **公開清單投遞（`webApps` 佇列）**：已透過 `node C:\projects\webApp\webapp-kit\tools\publish-app.mjs de-sepa-qr --publish --queue` 投遞至 `directory_queue`（entry `#183`）；請 `webApps` 窗口收錄時標記 **`data-region="DE"`**（(A) 類硬地區限定）與低調 **`Beta`** 標籤。
 - **Local 清單**：已執行 `catalog.mjs --add de-sepa-qr "SEPA GiroCode (DE)"` 登記。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
