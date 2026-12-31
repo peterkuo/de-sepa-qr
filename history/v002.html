@@ -1,0 +1,3250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="100% offline EPC069-12 compliant SEPA QR (GiroCode) generator for Germany &amp; SEPA, validating IBAN, BIC, EUR amount, and UTF-8 remittance with SVG/PNG export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SEPA GiroCode (DE)">
+  <meta property="og:description" content="100% offline EPC069-12 SEPA QR (GiroCode) generator with IBAN checksum validation and crisp SVG/PNG export. Zero cloud upload.">
+  <title>SEPA GiroCode (DE)</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #2c382f;
+  --ink-soft: #58655b;
+  --accent: #345747;
+  --accent-ink: #ffffff;
+  --line: #dfdfd5;
+  --control: #e8e6dc;
+  --ok-bg: #e4efe8;
+  --ok-ink: #214e39;
+  --err-bg: #f9e8e6;
+  --err-ink: #8b2b23;
+  --radius: 12px;
+  --tap-min: 44px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+:root { --top-gap: 40px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 60rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand strong {
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.region-badge {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  background: var(--ok-bg);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.meta-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+.meta-line .byline {
+  color: var(--ink-soft);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, input, textarea, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--control);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:not(:disabled):active {
+  filter: brightness(0.92);
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+  justify-content: flex-start;
+}
+
+#help {
+  width: var(--tap-min);
+  padding: 0;
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid #246454;
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.quick-bar button {
+  font-size: 0.88rem;
+  padding: 6px 12px;
+  min-height: 44px;
+}
+
+.btn-soft {
+  background: var(--control);
+  color: var(--ink);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  margin-inline-start: auto;
+}
+
+.saved-bar {
+  display: grid;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.saved-bar[hidden] { display: none; }
+
+.saved-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.saved-chip {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.saved-chip button {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.86rem;
+  padding: 4px 10px;
+}
+
+.saved-chip .chip-load {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  text-align: start;
+}
+
+.saved-chip .chip-del {
+  color: var(--ink-soft);
+  border-inline-start: 1px solid var(--line);
+  padding: 0 10px;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.counter {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  white-space: nowrap;
+}
+
+.status-pill[hidden] { display: none; }
+
+input, textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 9px 11px;
+  border: 1px solid #cfcfc2;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+input[aria-invalid="true"], textarea[aria-invalid="true"] {
+  border-color: #b44339;
+  background: #fffafa;
+}
+
+.field-msg {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.field-msg[hidden] { display: none; }
+
+.field-msg.error {
+  color: var(--err-ink);
+  background: var(--err-bg);
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+
+.sub-details {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+
+.sub-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+
+.sub-details summary::-webkit-details-marker { display: none; }
+
+.details-body {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preview-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.badge-muted {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.qr-stage {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  min-height: 236px;
+}
+
+.qr-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+  max-width: 19rem;
+  color: var(--ink-soft);
+}
+
+.qr-empty[hidden] { display: none; }
+
+.qr-placeholder-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--accent);
+  opacity: 0.6;
+}
+
+.qr-empty p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.qr-box {
+  background: #ffffff;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px #00000010;
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+}
+
+.qr-box[hidden] { display: none; }
+
+.qr-box svg {
+  display: block;
+  width: min(220px, 60vw);
+  height: auto;
+  shape-rendering: crispEdges;
+}
+
+.qr-summary {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  padding: 4px 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qr-summary[hidden] { display: none; }
+
+.summary-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.summary-iban {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.summary-amount {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.export-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.btn-secondary {
+  background: var(--control);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.payload-pre {
+  margin: 8px 0 0;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: #262d294d;
+}
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+dialog h2 { margin: 0; }
+dialog h3 { margin: 0 0 0.25rem; font-size: 0.98rem; }
+dialog p { margin: 0.25rem 0 0.75rem; font-size: 0.92rem; line-height: 1.5; }
+
+.help-section {
+  margin-bottom: 0.9rem;
+}
+
+#offline {
+  display: flex;
+  margin-top: 0.8rem;
+  text-align: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid #d3d3c9;
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+footer a, summary {
+  color: var(--accent);
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--control);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--control);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+
+.toast-undo {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+.toast-undo[hidden] { display: none; }
+
+@media (max-width: 780px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .panel {
+    padding: 13px;
+    gap: 10px;
+  }
+  .qr-stage {
+    min-height: 190px;
+    padding: 10px;
+  }
+  .qr-box svg {
+    width: min(190px, 54vw);
+  }
+}
+
+@media (max-width: 480px) {
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <div class="brand-title-row">
+          <strong id="appTitle" data-text="appTitle">SEPA GiroCode</strong>
+          <span class="region-badge" data-text="regionTag" dir="ltr">DE · EPC069-12</span>
+        </div>
+        <div class="meta-line" dir="ltr">
+          <small id="version"></small>
+          <small class="byline">by TaiOne</small>
+        </div>
+      </div>
+      <div class="header-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="panel form-panel" aria-label="Payment details">
+        <div class="quick-bar">
+          <button id="sampleBtn" type="button" class="btn-soft" data-text="sampleBtn">Load sample</button>
+          <button id="saveRecipientBtn" type="button" class="btn-soft" data-text="saveRecipientBtn">Save recipient</button>
+          <button id="clearBtn" type="button" class="btn-ghost" data-text="clear">Clear</button>
+        </div>
+
+        <div id="savedBar" class="saved-bar" hidden>
+          <span class="saved-label" data-text="savedTitle">Saved</span>
+          <div id="savedList" class="saved-list"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="recipient" data-text="recipientLabel">Recipient (Beneficiary name)</label>
+            <span id="recipientCount" class="counter" dir="ltr">0 / 70</span>
+          </div>
+          <input id="recipient" type="text" maxlength="70" autocomplete="organization" spellcheck="false" placeholder="e.g. Musterverein e.V.">
+          <p id="recipientErr" class="field-msg error" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="iban" data-text="ibanLabel">IBAN</label>
+            <span id="ibanStatus" class="status-pill" dir="ltr" hidden></span>
+          </div>
+          <input id="iban" type="text" maxlength="42" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" class="mono" placeholder="DE89 3704 0044 0532 0130 00">
+          <p id="ibanErr" class="field-msg error" role="alert" hidden></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <div class="field-head">
+              <label for="bic" data-text="bicLabel">BIC (optional)</label>
+              <span id="bicStatus" class="status-pill" dir="ltr" hidden></span>
+            </div>
+            <input id="bic" type="text" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" class="mono" placeholder="COBADEFFXXX">
+            <p id="bicErr" class="field-msg error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="amount" data-text="amountLabel">Amount (EUR, optional)</label>
+              <span id="amountStatus" class="status-pill" dir="ltr" hidden></span>
+            </div>
+            <input id="amount" type="text" inputmode="decimal" maxlength="16" autocomplete="off" dir="ltr" class="mono" placeholder="e.g. 25.00">
+            <p id="amountErr" class="field-msg error" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="remittance" data-text="remittanceLabel">Remittance text (UTF-8)</label>
+            <span id="remittanceCount" class="counter" dir="ltr">0 / 140</span>
+          </div>
+          <textarea id="remittance" rows="2" maxlength="140" placeholder="e.g. Invoice 2026-042 or Club dues"></textarea>
+          <p id="remittanceErr" class="field-msg error" role="alert" hidden></p>
+        </div>
+
+        <details id="epcDetails" class="sub-details">
+          <summary data-text="moreFieldsSummary">Optional EPC069-12 fields (Purpose, RF Reference)</summary>
+          <div class="details-body">
+            <div class="field-row">
+              <div class="field">
+                <label for="purpose" data-text="purposeLabel">Purpose code (AT-44, 4 letters)</label>
+                <input id="purpose" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" class="mono" placeholder="e.g. CHAR or GDDS">
+                <p id="purposeErr" class="field-msg error" role="alert" hidden></p>
+              </div>
+              <div class="field">
+                <div class="field-head">
+                  <label for="rfRef" data-text="rfRefLabel">Structured reference (ISO 11649 RF…)</label>
+                  <span id="rfStatus" class="status-pill" dir="ltr" hidden></span>
+                </div>
+                <input id="rfRef" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" class="mono" placeholder="e.g. RF18 5390 0754 7034">
+                <p id="rfErr" class="field-msg error" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <label for="info" data-text="infoLabel">Beneficiary note (Line 12)</label>
+                <span id="infoCount" class="counter" dir="ltr">0 / 70</span>
+              </div>
+              <input id="info" type="text" maxlength="70" autocomplete="off" placeholder="e.g. Thank you for your support">
+              <p id="infoErr" class="field-msg error" role="alert" hidden></p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel preview-panel" aria-label="GiroCode output">
+        <div class="preview-head">
+          <h2 class="preview-title" data-text="qrHeading">GiroCode preview</h2>
+          <span class="badge-muted" data-text="qrBadge" dir="ltr">EPC069-12 · ECC M</span>
+        </div>
+
+        <div id="qrStage" class="qr-stage">
+          <div id="qrEmpty" class="qr-empty">
+            <svg class="qr-placeholder-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="6" y="6" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="10" y="10" width="6" height="6" rx="1" fill="currentColor"/>
+              <rect x="28" y="6" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="32" y="10" width="6" height="6" rx="1" fill="currentColor"/>
+              <rect x="6" y="28" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="10" y="32" width="6" height="6" rx="1" fill="currentColor"/>
+              <path d="M28 28h6v6h-6zM36 28h6v6h-6zM28 36h6v6h-6zM36 36h6v6h-6z" fill="currentColor" opacity=".45"/>
+            </svg>
+            <strong data-text="qrEmptyTitle">Ready for payment details</strong>
+            <p data-text="qrEmptyHint">Enter a recipient and a valid IBAN — the GiroCode is generated 100% locally.</p>
+          </div>
+          <div id="qrBox" class="qr-box" hidden></div>
+        </div>
+
+        <div id="qrSummary" class="qr-summary" hidden>
+          <div id="summaryRecipient" class="summary-name"></div>
+          <div id="summaryIban" class="summary-iban mono" dir="ltr"></div>
+          <div id="summaryAmount" class="summary-amount mono" dir="ltr"></div>
+        </div>
+
+        <p id="payloadErr" class="field-msg error" role="alert" hidden></p>
+
+        <div class="export-actions">
+          <button id="downloadSvg" type="button" class="btn-primary" data-text="downloadSvg" disabled>Download SVG</button>
+          <button id="downloadPng" type="button" class="btn-secondary" data-text="downloadPng" disabled>Download PNG</button>
+          <button id="shareBtn" type="button" class="btn-secondary" data-text="shareBtn" disabled>Share</button>
+          <button id="copyEpcBtn" type="button" class="btn-soft" data-text="copyEpcBtn" disabled>Copy EPC text</button>
+        </div>
+
+        <details id="payloadDetails" class="sub-details">
+          <summary>
+            <span data-text="payloadSummary">Inspect EPC069-12 payload</span>
+            <span id="bytesBadge" class="counter" dir="ltr">0 / 331 bytes</span>
+          </summary>
+          <pre id="payloadPreview" class="payload-pre mono" dir="ltr"></pre>
+        </details>
+
+        <p class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="helpIntroTitle">About SEPA GiroCode (Germany / SEPA)</h3>
+      <p data-rich="helpIntro"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpGuideTitle">Usage &amp; Privacy</h3>
+      <p data-rich="helpGuide"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpRegionTitle">Scope &amp; Disclaimer</h3>
+      <p data-rich="helpRegion"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpShortcutsTitle">Keyboard shortcuts</h3>
+      <p data-rich="helpShortcuts"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-sepa-qr&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden></button>
+  </div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+// (A) Region-locked DE app: UI supports German (de) and English (en), falling back safely to en.
+const messages = {
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "SEPA GiroCode",
+    "regionTag": "DE · EPC069-12",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Zurücksetzen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+
+    "sampleBtn": "Beispiel laden",
+    "saveRecipientBtn": "Empfänger merken",
+    "savedTitle": "Gespeichert",
+    "removeSavedAria": "Gespeicherten Empfänger {name} entfernen",
+    "recipientLabel": "Empfänger (Kontoinhaber)",
+    "recipientPlaceholder": "z. B. Musterverein e.V.",
+    "ibanLabel": "IBAN",
+    "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
+    "bicLabel": "BIC (optional)",
+    "bicPlaceholder": "COBADEFFXXX",
+    "amountLabel": "Betrag (EUR, optional)",
+    "amountPlaceholder": "z. B. 25,00",
+    "remittanceLabel": "Verwendungszweck (UTF-8)",
+    "remittancePlaceholder": "z. B. Rechnung 2026-042 oder Mitgliedsbeitrag",
+    "moreFieldsSummary": "Optionale EPC069-12-Felder (Zweck, RF-Referenz)",
+    "purposeLabel": "Zweckcode (AT-44, 4 Buchstaben)",
+    "purposePlaceholder": "z. B. CHAR oder GDDS",
+    "rfRefLabel": "Strukturierte Referenz (ISO 11649 RF…)",
+    "rfRefPlaceholder": "z. B. RF18 5390 0754 7034",
+    "infoLabel": "Hinweis an Zahlungspflichtige (Zeile 12)",
+    "infoPlaceholder": "z. B. Danke für die Unterstützung",
+    "qrHeading": "GiroCode-Vorschau",
+    "qrBadge": "EPC069-12 · ECC M",
+    "qrEmptyTitle": "Bereit für deine Zahlungsdaten",
+    "qrEmptyHint": "Empfänger und gültige IBAN eingeben — der GiroCode wird 100 % lokal erzeugt.",
+    "qrAlt": "SEPA GiroCode QR-Code für {name}",
+    "downloadSvg": "SVG laden",
+    "downloadPng": "PNG laden",
+    "shareBtn": "Teilen",
+    "copyEpcBtn": "EPC-Text kopieren",
+    "payloadSummary": "EPC069-12 Nutzdaten prüfen",
+    "disclaimer": "Hinweis: Nur lokale Erstellung nach EPC069-12 (SEPA-QR, DE/EWR) als Hilfsmittel für Rechnungen & Vereine — keine Bank-, Rechts- oder Steuerberatung. Daten vor Versand in der Banking-App prüfen.",
+    "helpIntroTitle": "Über SEPA GiroCode (Deutschland / SEPA)",
+    "helpIntro": "Erstellt standardkonforme **EPC069-12 (Version 002, UTF-8, Fehlerkorrektur M)** GiroCodes vollständig lokal im Browser. Es werden keine Kontodaten hochgeladen.",
+    "helpGuideTitle": "Verwendung & Datenschutz",
+    "helpGuide": "Gib **Empfänger** und **IBAN** ein (Prüfziffer nach ISO 7064 Mod 97-10 wird live geprüft). **BIC** ist im EWR optional; **Betrag** akzeptiert Komma oder Punkt. Lade das **SVG** für Rechnungen/Vektordruck oder das hochauflösende **PNG** für E-Mails und Vereinsbriefe.",
+    "helpRegionTitle": "Geltungsbereich & Haftungsausschluss",
+    "helpRegion": "Dieses Werkzeug richtet sich primär an **Deutschland (DE)** und SEPA/EWR-Überweisungen in EUR (Standard EPC069-12 v2.1 / ISO 13616 / ISO 11649). **Nur zur lokalen Orientierung, keine formelle Rechts-, Steuer- oder Bankberatung.**",
+    "helpShortcutsTitle": "Tastenkürzel",
+    "helpShortcuts": "**Ctrl+S / ⌘S** speichert diese App als feste Offline-HTML-Datei. **?** öffnet diese Hilfe, **Esc** schließt sie.",
+    "undoBtn": "Rückgängig",
+    "toastCleared": "Formular geleert.",
+    "toastRestored": "Eingaben wiederhergestellt.",
+    "toastSampleLoaded": "Deutsches Beispiel geladen.",
+    "toastSavedRecipient": "Empfänger lokal gespeichert.",
+    "toastRemovedRecipient": "Empfänger entfernt.",
+    "toastSvgSaved": "SVG-GiroCode heruntergeladen.",
+    "toastPngSaved": "PNG-GiroCode heruntergeladen.",
+    "toastCopiedEpc": "EPC069-12 Text kopiert.",
+    "toastShared": "GiroCode geteilt.",
+    "toastShareCopied": "Zahlungsübersicht kopiert.",
+    "toastNeedValid": "Bitte zuerst Empfänger und gültige IBAN eingeben.",
+    "toastStorageFull": "Lokaler Speicher nicht verfügbar.",
+    "statusValidIban": "IBAN gültig · {country}",
+    "statusValidBic": "BIC gültig",
+    "statusValidAmount": "Betrag: {amount}",
+    "statusValidRf": "RF-Referenz gültig",
+    "errRecipientEmpty": "Bitte Empfängernamen eingeben (max. 70 Zeichen).",
+    "errRecipientLength": "Empfängername darf maximal 70 Zeichen lang sein.",
+    "errIbanEmpty": "IBAN wird für den GiroCode benötigt.",
+    "errIbanChars": "Ungültige Zeichen oder Format für diese IBAN.",
+    "errIbanNonSepa": "Ländercode {country} ist kein unterstütztes SEPA-Land.",
+    "errIbanLength": "IBAN für {country} muss {expected} Zeichen haben (aktuell {actual}).",
+    "errIbanChecksum": "IBAN-Prüfziffer (Mod 97-10) ist ungültig.",
+    "errBicFormat": "BIC muss 8 oder 11 Zeichen haben (z. B. COBADEFFXXX).",
+    "errAmountFormat": "Bitte gültigen EUR-Betrag mit max. 2 Nachkommastellen eingeben.",
+    "errAmountRange": "Betrag muss zwischen 0,01 und 999.999.999,99 EUR liegen.",
+    "errPurposeFormat": "Zweckcode muss aus genau 4 Großbuchstaben bestehen (z. B. CHAR).",
+    "errRfFormat": "Strukturierte Referenz muss mit RF und 2 Ziffern beginnen (max. 25 Zeichen).",
+    "errRfChecksum": "RF-Prüfziffer (ISO 11649) ist ungültig.",
+    "errRemittanceExclusive": "Verwendungszweck und RF-Referenz schließen sich laut EPC069-12 aus.",
+    "errRemittanceLength": "Verwendungszweck darf maximal 140 Zeichen lang sein.",
+    "errInfoLength": "Hinweis darf maximal 70 Zeichen lang sein.",
+    "errByteLimit": "Gesamte EPC-Nutzdaten überschreiten 331 Bytes ({bytes} Bytes).",
+    "bytesCounter": "{bytes} / 331 Bytes",
+    "charsCounter": "{count} / {max}"
+  },
+  "en": {
+    "name": "English",
+    "appTitle": "SEPA GiroCode",
+    "regionTag": "DE · EPC069-12",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+
+    "sampleBtn": "Load sample",
+    "saveRecipientBtn": "Save recipient",
+    "savedTitle": "Saved",
+    "removeSavedAria": "Remove saved recipient {name}",
+    "recipientLabel": "Recipient (Beneficiary name)",
+    "recipientPlaceholder": "e.g. Musterverein e.V.",
+    "ibanLabel": "IBAN",
+    "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
+    "bicLabel": "BIC (optional)",
+    "bicPlaceholder": "COBADEFFXXX",
+    "amountLabel": "Amount (EUR, optional)",
+    "amountPlaceholder": "e.g. 25.00",
+    "remittanceLabel": "Remittance text (UTF-8)",
+    "remittancePlaceholder": "e.g. Invoice 2026-042 or Club dues",
+    "moreFieldsSummary": "Optional EPC069-12 fields (Purpose, RF Reference)",
+    "purposeLabel": "Purpose code (AT-44, 4 letters)",
+    "purposePlaceholder": "e.g. CHAR or GDDS",
+    "rfRefLabel": "Structured reference (ISO 11649 RF…)",
+    "rfRefPlaceholder": "e.g. RF18 5390 0754 7034",
+    "infoLabel": "Beneficiary note (Line 12)",
+    "infoPlaceholder": "e.g. Thank you for your support",
+    "qrHeading": "GiroCode preview",
+    "qrBadge": "EPC069-12 · ECC M",
+    "qrEmptyTitle": "Ready for payment details",
+    "qrEmptyHint": "Enter a recipient and a valid IBAN — the GiroCode is generated 100% locally.",
+    "qrAlt": "SEPA GiroCode QR code for {name}",
+    "downloadSvg": "Download SVG",
+    "downloadPng": "Download PNG",
+    "shareBtn": "Share",
+    "copyEpcBtn": "Copy EPC text",
+    "payloadSummary": "Inspect EPC069-12 payload",
+    "disclaimer": "Note: Generated locally per EPC069-12 (SEPA-QR, DE/EEA) for reference on invoices and club notices — not banking, legal, or tax advice. Verify details in your banking app before sending.",
+    "helpIntroTitle": "About SEPA GiroCode (Germany / SEPA)",
+    "helpIntro": "Creates standard **EPC069-12 (Version 002, UTF-8, ECC M)** SEPA payment QR codes 100% offline in your browser. Zero cloud uploads.",
+    "helpGuideTitle": "Usage & Privacy",
+    "helpGuide": "Enter **Recipient** and **IBAN** (ISO 7064 Mod 97-10 checksum validated live). **BIC** is optional within EEA; **Amount** accepts comma or dot decimals. Export crisp **SVG** for invoices/vector print or high-DPI **PNG** for emails and club letters.",
+    "helpRegionTitle": "Scope & Disclaimer",
+    "helpRegion": "Designed primarily for **Germany (DE)** and SEPA/EEA EUR transfers (EPC069-12 v2.1 / ISO 13616 / ISO 11649). **For local reference only — not formal legal, tax, or banking advice.**",
+    "helpShortcutsTitle": "Keyboard shortcuts",
+    "helpShortcuts": "**Ctrl+S / ⌘S** saves this app as a fixed offline HTML file. **?** opens Help, **Esc** closes it.",
+    "undoBtn": "Undo",
+    "toastCleared": "Form cleared.",
+    "toastRestored": "Form restored.",
+    "toastSampleLoaded": "German sample loaded.",
+    "toastSavedRecipient": "Recipient saved locally.",
+    "toastRemovedRecipient": "Recipient removed.",
+    "toastSvgSaved": "SVG GiroCode downloaded.",
+    "toastPngSaved": "PNG GiroCode downloaded.",
+    "toastCopiedEpc": "EPC069-12 payload copied.",
+    "toastShared": "GiroCode shared.",
+    "toastShareCopied": "Payment summary copied.",
+    "toastNeedValid": "Enter a recipient and valid IBAN first.",
+    "toastStorageFull": "Local storage unavailable.",
+    "statusValidIban": "Valid IBAN · {country}",
+    "statusValidBic": "Valid BIC",
+    "statusValidAmount": "Amount: {amount}",
+    "statusValidRf": "Valid RF reference",
+    "errRecipientEmpty": "Enter a beneficiary name (max 70 characters).",
+    "errRecipientLength": "Beneficiary name cannot exceed 70 characters.",
+    "errIbanEmpty": "IBAN is required for a GiroCode.",
+    "errIbanChars": "Invalid characters or format for this IBAN.",
+    "errIbanNonSepa": "Country code {country} is not a supported SEPA country.",
+    "errIbanLength": "IBAN for {country} must be {expected} characters (currently {actual}).",
+    "errIbanChecksum": "IBAN check digits (Mod 97-10) are invalid.",
+    "errBicFormat": "BIC must be 8 or 11 characters (e.g. COBADEFFXXX).",
+    "errAmountFormat": "Enter a valid EUR amount with up to 2 decimals.",
+    "errAmountRange": "Amount must be between 0.01 and 999,999,999.99 EUR.",
+    "errPurposeFormat": "Purpose code must be exactly 4 uppercase letters (e.g. CHAR).",
+    "errRfFormat": "Structured reference must start with RF and 2 digits (max 25 chars).",
+    "errRfChecksum": "RF check digits (ISO 11649) are invalid.",
+    "errRemittanceExclusive": "Unstructured remittance and RF reference cannot both be set per EPC069-12.",
+    "errRemittanceLength": "Remittance text cannot exceed 140 characters.",
+    "errInfoLength": "Beneficiary note cannot exceed 70 characters.",
+    "errByteLimit": "Total EPC payload exceeds 331 bytes ({bytes} bytes).",
+    "bytesCounter": "{bytes} / 331 bytes",
+    "charsCounter": "{count} / {max}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+/* @paulmillr/qr 0.3.0 — browser wrapper, MIT option
+The MIT License (MIT)
+
+Copyright (c) 2023 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+// Extracted encoder only for the local dashboard.
+const QrEncode = (() => {
+const exports = {};
+"use strict";
+/*!
+Copyright (c) 2023 Paul Miller (paulmillr.com)
+The library @paulmillr/qr is dual-licensed under the Apache 2.0 OR MIT license.
+You can select a license of your choice.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+Object.defineProperty(exports, "__esModule", { value: true });
+exports._tests = exports.utils = exports.Encoding = exports.ECMode = exports.Bitmap = void 0;
+exports.utf8ToBytes = utf8ToBytes;
+exports.encodeQR = encodeQR;
+// Methods for creating QR code patterns
+// We do not use newline escape code directly in strings because it's not parser-friendly
+const chCodes = { newline: 10, reset: 27 };
+function assertNumber(n) {
+    if (!Number.isSafeInteger(n))
+        throw new Error(`integer expected: ${n}`);
+}
+function validateVersion(ver) {
+    if (!Number.isSafeInteger(ver) || ver < 1 || ver > 40)
+        throw new Error(`Invalid version=${ver}. Expected number [1..40]`);
+}
+function bin(dec, pad) {
+    return dec.toString(2).padStart(pad, '0');
+}
+function mod(a, b) {
+    const result = a % b;
+    return result >= 0 ? result : b + result;
+}
+function fillArr(length, val) {
+    return new Array(length).fill(val);
+}
+/**
+ * Interleaves byte blocks.
+ * @param blocks [[1, 2, 3], [4, 5, 6]]
+ * @returns [1, 4, 2, 5, 3, 6]
+ */
+function interleaveBytes(...blocks) {
+    let len = 0;
+    for (const b of blocks)
+        len = Math.max(len, b.length);
+    const res = [];
+    for (let i = 0; i < len; i++) {
+        for (const b of blocks) {
+            if (i >= b.length)
+                continue; // outside of block, skip
+            res.push(b[i]);
+        }
+    }
+    return new Uint8Array(res);
+}
+function includesAt(lst, pattern, index) {
+    if (index < 0 || index + pattern.length > lst.length)
+        return false;
+    for (let i = 0; i < pattern.length; i++)
+        if (pattern[i] !== lst[index + i])
+            return false;
+    return true;
+}
+// Optimize for minimal score/penalty
+function best() {
+    let best;
+    let bestScore = Infinity;
+    return {
+        add(score, value) {
+            if (score >= bestScore)
+                return;
+            best = value;
+            bestScore = score;
+        },
+        get: () => best,
+        score: () => bestScore,
+    };
+}
+// Based on https://github.com/paulmillr/scure-base/blob/main/index.ts
+function alphabet(alphabet) {
+    return {
+        has: (char) => alphabet.includes(char),
+        decode: (input) => {
+            if (!Array.isArray(input) || (input.length && typeof input[0] !== 'string'))
+                throw new Error('alphabet.decode input should be array of strings');
+            return input.map((letter) => {
+                if (typeof letter !== 'string')
+                    throw new Error(`alphabet.decode: not string element=${letter}`);
+                const index = alphabet.indexOf(letter);
+                if (index === -1)
+                    throw new Error(`Unknown letter: "${letter}". Allowed: ${alphabet}`);
+                return index;
+            });
+        },
+        encode: (digits) => {
+            if (!Array.isArray(digits) || (digits.length && typeof digits[0] !== 'number'))
+                throw new Error('alphabet.encode input should be an array of numbers');
+            return digits.map((i) => {
+                assertNumber(i);
+                if (i < 0 || i >= alphabet.length)
+                    throw new Error(`Digit index outside alphabet: ${i} (alphabet: ${alphabet.length})`);
+                return alphabet[i];
+            });
+        },
+    };
+}
+class Bitmap {
+    static size(size, limit) {
+        if (typeof size === 'number')
+            size = { height: size, width: size };
+        if (!Number.isSafeInteger(size.height) && size.height !== Infinity)
+            throw new Error(`Bitmap: invalid height=${size.height} (${typeof size.height})`);
+        if (!Number.isSafeInteger(size.width) && size.width !== Infinity)
+            throw new Error(`Bitmap: invalid width=${size.width} (${typeof size.width})`);
+        if (limit !== undefined) {
+            // Clamp length, so it won't overflow, also allows to use Infinity, so we draw until end
+            size = {
+                width: Math.min(size.width, limit.width),
+                height: Math.min(size.height, limit.height),
+            };
+        }
+        return size;
+    }
+    static fromString(s) {
+        // Remove linebreaks on start and end, so we draw in `` section
+        s = s.replace(/^\n+/g, '').replace(/\n+$/g, '');
+        const lines = s.split(String.fromCharCode(chCodes.newline));
+        const height = lines.length;
+        const data = new Array(height);
+        let width;
+        for (const line of lines) {
+            const row = line.split('').map((i) => {
+                if (i === 'X')
+                    return true;
+                if (i === ' ')
+                    return false;
+                if (i === '?')
+                    return undefined;
+                throw new Error(`Bitmap.fromString: unknown symbol=${i}`);
+            });
+            if (width && row.length !== width)
+                throw new Error(`Bitmap.fromString different row sizes: width=${width} cur=${row.length}`);
+            width = row.length;
+            data.push(row);
+        }
+        if (!width)
+            width = 0;
+        return new Bitmap({ height, width }, data);
+    }
+    constructor(size, data) {
+        const { height, width } = Bitmap.size(size);
+        this.data = data || Array.from({ length: height }, () => fillArr(width, undefined));
+        this.height = height;
+        this.width = width;
+    }
+    point(p) {
+        return this.data[p.y][p.x];
+    }
+    isInside(p) {
+        return 0 <= p.x && p.x < this.width && 0 <= p.y && p.y < this.height;
+    }
+    size(offset) {
+        if (!offset)
+            return { height: this.height, width: this.width };
+        const { x, y } = this.xy(offset);
+        return { height: this.height - y, width: this.width - x };
+    }
+    xy(c) {
+        if (typeof c === 'number')
+            c = { x: c, y: c };
+        if (!Number.isSafeInteger(c.x))
+            throw new Error(`Bitmap: invalid x=${c.x}`);
+        if (!Number.isSafeInteger(c.y))
+            throw new Error(`Bitmap: invalid y=${c.y}`);
+        // Do modulo, so we can use negative positions
+        c.x = mod(c.x, this.width);
+        c.y = mod(c.y, this.height);
+        return c;
+    }
+    // Basically every operation can be represented as rect
+    rect(c, size, value) {
+        const { x, y } = this.xy(c);
+        const { height, width } = Bitmap.size(size, this.size({ x, y }));
+        for (let yPos = 0; yPos < height; yPos++) {
+            for (let xPos = 0; xPos < width; xPos++) {
+                // NOTE: we use give function relative coordinates inside box
+                this.data[y + yPos][x + xPos] =
+                    typeof value === 'function'
+                        ? value({ x: xPos, y: yPos }, this.data[y + yPos][x + xPos])
+                        : value;
+            }
+        }
+        return this;
+    }
+    // returns rectangular part of bitmap
+    rectRead(c, size, fn) {
+        return this.rect(c, size, (c, cur) => {
+            fn(c, cur);
+            return cur;
+        });
+    }
+    // Horizontal & vertical lines
+    hLine(c, len, value) {
+        return this.rect(c, { width: len, height: 1 }, value);
+    }
+    vLine(c, len, value) {
+        return this.rect(c, { width: 1, height: len }, value);
+    }
+    // add border
+    border(border = 2, value) {
+        const height = this.height + 2 * border;
+        const width = this.width + 2 * border;
+        const v = fillArr(border, value);
+        const h = Array.from({ length: border }, () => fillArr(width, value));
+        return new Bitmap({ height, width }, [...h, ...this.data.map((i) => [...v, ...i, ...v]), ...h]);
+    }
+    // Embed another bitmap on coordinates
+    embed(c, bm) {
+        return this.rect(c, bm.size(), ({ x, y }) => bm.data[y][x]);
+    }
+    // returns rectangular part of bitmap
+    rectSlice(c, size = this.size()) {
+        const rect = new Bitmap(Bitmap.size(size, this.size(this.xy(c))));
+        this.rect(c, size, ({ x, y }, cur) => (rect.data[y][x] = cur));
+        return rect;
+    }
+    // Change shape, replace rows with columns (data[y][x] -> data[x][y])
+    inverse() {
+        const { height, width } = this;
+        const res = new Bitmap({ height: width, width: height });
+        return res.rect({ x: 0, y: 0 }, Infinity, ({ x, y }) => this.data[x][y]);
+    }
+    // Each pixel size is multiplied by factor
+    scale(factor) {
+        if (!Number.isSafeInteger(factor) || factor > 1024)
+            throw new Error(`invalid scale factor: ${factor}`);
+        const { height, width } = this;
+        const res = new Bitmap({ height: factor * height, width: factor * width });
+        return res.rect({ x: 0, y: 0 }, Infinity, ({ x, y }) => this.data[Math.floor(y / factor)][Math.floor(x / factor)]);
+    }
+    clone() {
+        const res = new Bitmap(this.size());
+        return res.rect({ x: 0, y: 0 }, this.size(), ({ x, y }) => this.data[y][x]);
+    }
+    // Ensure that there is no undefined values left
+    assertDrawn() {
+        this.rectRead(0, Infinity, (_, cur) => {
+            if (typeof cur !== 'boolean')
+                throw new Error(`Invalid color type=${typeof cur}`);
+        });
+    }
+    // Simple string representation for debugging
+    toString() {
+        return this.data
+            .map((i) => i.map((j) => (j === undefined ? '?' : j ? 'X' : ' ')).join(''))
+            .join(String.fromCharCode(chCodes.newline));
+    }
+    toASCII() {
+        const { height, width, data } = this;
+        let out = '';
+        // Terminal character height is x2 of character width, so we process two rows of bitmap
+        // to produce one row of ASCII
+        for (let y = 0; y < height; y += 2) {
+            for (let x = 0; x < width; x++) {
+                const first = data[y][x];
+                const second = y + 1 >= height ? true : data[y + 1][x]; // if last row outside bitmap, make it black
+                if (!first && !second)
+                    out += '█'; // both rows white (empty)
+                else if (!first && second)
+                    out += '▀'; // top row white
+                else if (first && !second)
+                    out += '▄'; // down row white
+                else if (first && second)
+                    out += ' '; // both rows black
+            }
+            out += String.fromCharCode(chCodes.newline);
+        }
+        return out;
+    }
+    toTerm() {
+        const cc = String.fromCharCode(chCodes.reset);
+        const reset = cc + '[0m';
+        const whiteBG = cc + '[1;47m  ' + reset;
+        const darkBG = cc + `[40m  ` + reset;
+        return this.data
+            .map((i) => i.map((j) => (j ? darkBG : whiteBG)).join(''))
+            .join(String.fromCharCode(chCodes.newline));
+    }
+    toSVG() {
+        let out = `<svg xmlns:svg="http://www.w3.org/2000/svg" viewBox="0 0 ${this.width} ${this.height}" version="1.1" xmlns="http://www.w3.org/2000/svg">`;
+        this.rectRead(0, Infinity, ({ x, y }, val) => {
+            if (val)
+                out += `<rect x="${x}" y="${y}" width="1" height="1" />`;
+        });
+        out += '</svg>';
+        return out;
+    }
+    toGIF() {
+        // NOTE: Small, but inefficient implementation.
+        // Uses 1 byte per pixel, but still less bloated than SVG.
+        const u16le = (i) => [i & 0xff, (i >>> 8) & 0xff];
+        const dims = [...u16le(this.width), ...u16le(this.height)];
+        const data = [];
+        this.rectRead(0, Infinity, (_, cur) => data.push(+(cur === true)));
+        const N = 126; // Block size
+        // prettier-ignore
+        const bytes = [
+            0x47, 0x49, 0x46, 0x38, 0x37, 0x61, ...dims, 0xf6, 0x00, 0x00, 0xff, 0xff, 0xff,
+            ...fillArr(3 * 127, 0x00), 0x2c, 0x00, 0x00, 0x00, 0x00, ...dims, 0x00, 0x07
+        ];
+        const fullChunks = Math.floor(data.length / N);
+        // Full blocks
+        for (let i = 0; i < fullChunks; i++)
+            bytes.push(N + 1, 0x80, ...data.slice(N * i, N * (i + 1)).map((i) => +i));
+        // Remaining bytes
+        bytes.push((data.length % N) + 1, 0x80, ...data.slice(fullChunks * N).map((i) => +i));
+        bytes.push(0x01, 0x81, 0x00, 0x3b);
+        return new Uint8Array(bytes);
+    }
+    toImage(isRGB = false) {
+        const { height, width } = this.size();
+        const data = new Uint8Array(height * width * (isRGB ? 3 : 4));
+        let i = 0;
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const value = !!this.data[y][x] ? 0 : 255;
+                data[i++] = value;
+                data[i++] = value;
+                data[i++] = value;
+                if (!isRGB)
+                    data[i++] = 255; // alpha channel
+            }
+        }
+        return { height, width, data };
+    }
+}
+exports.Bitmap = Bitmap;
+// End of utils
+// Runtime type-checking
+// Low: 7%, medium: 15%, quartile: 25%, high: 30%
+exports.ECMode = ['low', 'medium', 'quartile', 'high'];
+exports.Encoding = ['numeric', 'alphanumeric', 'byte', 'kanji', 'eci'];
+// Various constants & tables
+// prettier-ignore
+const BYTES = [
+    // 1,  2,  3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,  14,  15,  16,  17,  18,  19,   20,
+    26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466, 532, 581, 655, 733, 815, 901, 991, 1085,
+    //  21,   22,   23,   24,   25,   26,   27,   28,   29,   30,   31,   32,   33,   34,   35,   36,   37,   38,   39,   40
+    1156, 1258, 1364, 1474, 1588, 1706, 1828, 1921, 2051, 2185, 2323, 2465, 2611, 2761, 2876, 3034, 3196, 3362, 3532, 3706,
+];
+// prettier-ignore
+const WORDS_PER_BLOCK = {
+    // Version 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+    low: [7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    medium: [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+    quartile: [13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    high: [17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+};
+// prettier-ignore
+const ECC_BLOCKS = {
+    // Version   1, 2, 3, 4, 5, 6, 7, 8, 9,10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+    low: [1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    medium: [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+    quartile: [1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+    high: [1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
+};
+const info = {
+    size: {
+        encode: (ver) => 21 + 4 * (ver - 1), // ver1 = 21, ver40=177 blocks
+        decode: (size) => (size - 17) / 4,
+    },
+    sizeType: (ver) => Math.floor((ver + 7) / 17),
+    // Based on https://codereview.stackexchange.com/questions/74925/algorithm-to-generate-this-alignment-pattern-locations-table-for-qr-codes
+    alignmentPatterns(ver) {
+        if (ver === 1)
+            return [];
+        const first = 6;
+        const last = info.size.encode(ver) - first - 1;
+        const distance = last - first;
+        const count = Math.ceil(distance / 28);
+        let interval = Math.floor(distance / count);
+        if (interval % 2)
+            interval += 1;
+        else if ((distance % count) * 2 >= count)
+            interval += 2;
+        const res = [first];
+        for (let m = 1; m < count; m++)
+            res.push(last - (count - m) * interval);
+        res.push(last);
+        return res;
+    },
+    ECCode: {
+        low: 0b01,
+        medium: 0b00,
+        quartile: 0b11,
+        high: 0b10,
+    },
+    formatMask: 0b101010000010010,
+    formatBits(ecc, maskIdx) {
+        const data = (info.ECCode[ecc] << 3) | maskIdx;
+        let d = data;
+        for (let i = 0; i < 10; i++)
+            d = (d << 1) ^ ((d >> 9) * 0b10100110111);
+        return ((data << 10) | d) ^ info.formatMask;
+    },
+    versionBits(ver) {
+        let d = ver;
+        for (let i = 0; i < 12; i++)
+            d = (d << 1) ^ ((d >> 11) * 0b1111100100101);
+        return (ver << 12) | d;
+    },
+    alphabet: {
+        numeric: alphabet('0123456789'),
+        alphanumerc: alphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:'),
+    }, // as Record<EncodingType, ReturnType<typeof alphabet>>,
+    lengthBits(ver, type) {
+        const table = {
+            numeric: [10, 12, 14],
+            alphanumeric: [9, 11, 13],
+            byte: [8, 16, 16],
+            kanji: [8, 10, 12],
+            eci: [0, 0, 0],
+        };
+        return table[type][info.sizeType(ver)];
+    },
+    modeBits: {
+        numeric: '0001',
+        alphanumeric: '0010',
+        byte: '0100',
+        kanji: '1000',
+        eci: '0111',
+    },
+    capacity(ver, ecc) {
+        const bytes = BYTES[ver - 1];
+        const words = WORDS_PER_BLOCK[ecc][ver - 1];
+        const numBlocks = ECC_BLOCKS[ecc][ver - 1];
+        const blockLen = Math.floor(bytes / numBlocks) - words;
+        const shortBlocks = numBlocks - (bytes % numBlocks);
+        return {
+            words,
+            numBlocks,
+            shortBlocks,
+            blockLen,
+            capacity: (bytes - words * numBlocks) * 8,
+            total: (words + blockLen) * numBlocks + numBlocks - shortBlocks,
+        };
+    },
+};
+const PATTERNS = [
+    (x, y) => (x + y) % 2 == 0,
+    (_x, y) => y % 2 == 0,
+    (x, _y) => x % 3 == 0,
+    (x, y) => (x + y) % 3 == 0,
+    (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2 == 0,
+    (x, y) => ((x * y) % 2) + ((x * y) % 3) == 0,
+    (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 == 0,
+    (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 == 0,
+];
+// Galois field && reed-solomon encoding
+const GF = {
+    tables: ((p_poly) => {
+        const exp = fillArr(256, 0);
+        const log = fillArr(256, 0);
+        for (let i = 0, x = 1; i < 256; i++) {
+            exp[i] = x;
+            log[x] = i;
+            x <<= 1;
+            if (x & 0x100)
+                x ^= p_poly;
+        }
+        return { exp, log };
+    })(0x11d),
+    exp: (x) => GF.tables.exp[x],
+    log(x) {
+        if (x === 0)
+            throw new Error(`GF.log: invalid arg=${x}`);
+        return GF.tables.log[x] % 255;
+    },
+    mul(x, y) {
+        if (x === 0 || y === 0)
+            return 0;
+        return GF.tables.exp[(GF.tables.log[x] + GF.tables.log[y]) % 255];
+    },
+    add: (x, y) => x ^ y,
+    pow: (x, e) => GF.tables.exp[(GF.tables.log[x] * e) % 255],
+    inv(x) {
+        if (x === 0)
+            throw new Error(`GF.inverse: invalid arg=${x}`);
+        return GF.tables.exp[255 - GF.tables.log[x]];
+    },
+    polynomial(poly) {
+        if (poly.length == 0)
+            throw new Error('GF.polymomial: invalid length');
+        if (poly[0] !== 0)
+            return poly;
+        // Strip leading zeros
+        let i = 0;
+        for (; i < poly.length - 1 && poly[i] == 0; i++)
+            ;
+        return poly.slice(i);
+    },
+    monomial(degree, coefficient) {
+        if (degree < 0)
+            throw new Error(`GF.monomial: invalid degree=${degree}`);
+        if (coefficient == 0)
+            return [0];
+        let coefficients = fillArr(degree + 1, 0);
+        coefficients[0] = coefficient;
+        return GF.polynomial(coefficients);
+    },
+    degree: (a) => a.length - 1,
+    coefficient: (a, degree) => a[GF.degree(a) - degree],
+    mulPoly(a, b) {
+        if (a[0] === 0 || b[0] === 0)
+            return [0];
+        const res = fillArr(a.length + b.length - 1, 0);
+        for (let i = 0; i < a.length; i++) {
+            for (let j = 0; j < b.length; j++) {
+                res[i + j] = GF.add(res[i + j], GF.mul(a[i], b[j]));
+            }
+        }
+        return GF.polynomial(res);
+    },
+    mulPolyScalar(a, scalar) {
+        if (scalar == 0)
+            return [0];
+        if (scalar == 1)
+            return a;
+        const res = fillArr(a.length, 0);
+        for (let i = 0; i < a.length; i++)
+            res[i] = GF.mul(a[i], scalar);
+        return GF.polynomial(res);
+    },
+    mulPolyMonomial(a, degree, coefficient) {
+        if (degree < 0)
+            throw new Error('GF.mulPolyMonomial: invalid degree');
+        if (coefficient == 0)
+            return [0];
+        const res = fillArr(a.length + degree, 0);
+        for (let i = 0; i < a.length; i++)
+            res[i] = GF.mul(a[i], coefficient);
+        return GF.polynomial(res);
+    },
+    addPoly(a, b) {
+        if (a[0] === 0)
+            return b;
+        if (b[0] === 0)
+            return a;
+        let smaller = a;
+        let larger = b;
+        if (smaller.length > larger.length)
+            [smaller, larger] = [larger, smaller];
+        let sumDiff = fillArr(larger.length, 0);
+        let lengthDiff = larger.length - smaller.length;
+        let s = larger.slice(0, lengthDiff);
+        for (let i = 0; i < s.length; i++)
+            sumDiff[i] = s[i];
+        for (let i = lengthDiff; i < larger.length; i++)
+            sumDiff[i] = GF.add(smaller[i - lengthDiff], larger[i]);
+        return GF.polynomial(sumDiff);
+    },
+    remainderPoly(data, divisor) {
+        const out = Array.from(data);
+        for (let i = 0; i < data.length - divisor.length + 1; i++) {
+            const elm = out[i];
+            if (elm === 0)
+                continue;
+            for (let j = 1; j < divisor.length; j++) {
+                if (divisor[j] !== 0)
+                    out[i + j] = GF.add(out[i + j], GF.mul(divisor[j], elm));
+            }
+        }
+        return out.slice(data.length - divisor.length + 1, out.length);
+    },
+    divisorPoly(degree) {
+        let g = [1];
+        for (let i = 0; i < degree; i++)
+            g = GF.mulPoly(g, [1, GF.pow(2, i)]);
+        return g;
+    },
+    evalPoly(poly, a) {
+        if (a == 0)
+            return GF.coefficient(poly, 0); // Just return the x^0 coefficient
+        let res = poly[0];
+        for (let i = 1; i < poly.length; i++)
+            res = GF.add(GF.mul(a, res), poly[i]);
+        return res;
+    },
+    // TODO: cleanup
+    euclidian(a, b, R) {
+        // Force degree(a) >= degree(b)
+        if (GF.degree(a) < GF.degree(b))
+            [a, b] = [b, a];
+        let rLast = a;
+        let r = b;
+        let tLast = [0];
+        let t = [1];
+        // while degree of Ri ≥ t/2
+        while (2 * GF.degree(r) >= R) {
+            let rLastLast = rLast;
+            let tLastLast = tLast;
+            rLast = r;
+            tLast = t;
+            if (rLast[0] === 0)
+                throw new Error('rLast[0] === 0');
+            r = rLastLast;
+            let q = [0];
+            const dltInverse = GF.inv(rLast[0]);
+            while (GF.degree(r) >= GF.degree(rLast) && r[0] !== 0) {
+                const degreeDiff = GF.degree(r) - GF.degree(rLast);
+                const scale = GF.mul(r[0], dltInverse);
+                q = GF.addPoly(q, GF.monomial(degreeDiff, scale));
+                r = GF.addPoly(r, GF.mulPolyMonomial(rLast, degreeDiff, scale));
+            }
+            q = GF.mulPoly(q, tLast);
+            t = GF.addPoly(q, tLastLast);
+            if (GF.degree(r) >= GF.degree(rLast))
+                throw new Error(`Division failed r: ${r}, rLast: ${rLast}`);
+        }
+        const sigmaTildeAtZero = GF.coefficient(t, 0);
+        if (sigmaTildeAtZero == 0)
+            throw new Error('sigmaTilde(0) was zero');
+        const inverse = GF.inv(sigmaTildeAtZero);
+        return [GF.mulPolyScalar(t, inverse), GF.mulPolyScalar(r, inverse)];
+    },
+};
+function RS(eccWords) {
+    return {
+        encode(from) {
+            const d = GF.divisorPoly(eccWords);
+            const pol = Array.from(from);
+            pol.push(...d.slice(0, -1).fill(0));
+            return Uint8Array.from(GF.remainderPoly(pol, d));
+        },
+        decode(to) {
+            const res = to.slice();
+            const poly = GF.polynomial(Array.from(to));
+            // Find errors
+            let syndrome = fillArr(eccWords, 0);
+            let hasError = false;
+            for (let i = 0; i < eccWords; i++) {
+                const evl = GF.evalPoly(poly, GF.exp(i));
+                syndrome[syndrome.length - 1 - i] = evl;
+                if (evl !== 0)
+                    hasError = true;
+            }
+            if (!hasError)
+                return res;
+            syndrome = GF.polynomial(syndrome);
+            const monomial = GF.monomial(eccWords, 1);
+            const [errorLocator, errorEvaluator] = GF.euclidian(monomial, syndrome, eccWords);
+            // Error locations
+            const locations = fillArr(GF.degree(errorLocator), 0);
+            let e = 0;
+            for (let i = 1; i < 256 && e < locations.length; i++) {
+                if (GF.evalPoly(errorLocator, i) === 0)
+                    locations[e++] = GF.inv(i);
+            }
+            if (e !== locations.length)
+                throw new Error('RS.decode: invalid errors number');
+            for (let i = 0; i < locations.length; i++) {
+                const pos = res.length - 1 - GF.log(locations[i]);
+                if (pos < 0)
+                    throw new Error('RS.decode: invalid error location');
+                const xiInverse = GF.inv(locations[i]);
+                let denominator = 1;
+                for (let j = 0; j < locations.length; j++) {
+                    if (i === j)
+                        continue;
+                    denominator = GF.mul(denominator, GF.add(1, GF.mul(locations[j], xiInverse)));
+                }
+                res[pos] = GF.add(res[pos], GF.mul(GF.evalPoly(errorEvaluator, xiInverse), GF.inv(denominator)));
+            }
+            return res;
+        },
+    };
+}
+// Interleaves blocks
+function interleave(ver, ecc) {
+    const { words, shortBlocks, numBlocks, blockLen, total } = info.capacity(ver, ecc);
+    const rs = RS(words);
+    return {
+        encode(bytes) {
+            // Add error correction to bytes
+            const blocks = [];
+            const eccBlocks = [];
+            for (let i = 0; i < numBlocks; i++) {
+                const isShort = i < shortBlocks;
+                const len = blockLen + (isShort ? 0 : 1);
+                blocks.push(bytes.subarray(0, len));
+                eccBlocks.push(rs.encode(bytes.subarray(0, len)));
+                bytes = bytes.subarray(len);
+            }
+            const resBlocks = interleaveBytes(...blocks);
+            const resECC = interleaveBytes(...eccBlocks);
+            const res = new Uint8Array(resBlocks.length + resECC.length);
+            res.set(resBlocks);
+            res.set(resECC, resBlocks.length);
+            return res;
+        },
+        decode(data) {
+            if (data.length !== total)
+                throw new Error(`interleave.decode: len(data)=${data.length}, total=${total}`);
+            const blocks = [];
+            for (let i = 0; i < numBlocks; i++) {
+                const isShort = i < shortBlocks;
+                blocks.push(new Uint8Array(words + blockLen + (isShort ? 0 : 1)));
+            }
+            // Short blocks
+            let pos = 0;
+            for (let i = 0; i < blockLen; i++) {
+                for (let j = 0; j < numBlocks; j++)
+                    blocks[j][i] = data[pos++];
+            }
+            // Long blocks
+            for (let j = shortBlocks; j < numBlocks; j++)
+                blocks[j][blockLen] = data[pos++];
+            // ECC
+            for (let i = blockLen; i < blockLen + words; i++) {
+                for (let j = 0; j < numBlocks; j++) {
+                    const isShort = j < shortBlocks;
+                    blocks[j][i + (isShort ? 0 : 1)] = data[pos++];
+                }
+            }
+            // Decode
+            // Error-correct and copy data blocks together into a stream of bytes
+            const res = [];
+            for (const block of blocks)
+                res.push(...Array.from(rs.decode(block)).slice(0, -words));
+            return Uint8Array.from(res);
+        },
+    };
+}
+// Draw
+// Generic template per version+ecc+mask. Can be cached, to speedup calculations.
+function drawTemplate(ver, ecc, maskIdx, test = false) {
+    const size = info.size.encode(ver);
+    let b = new Bitmap(size + 2);
+    // Finder patterns
+    // We draw full pattern and later slice, since before addition of borders finder is truncated by one pixel on sides
+    const finder = new Bitmap(3).rect(0, 3, true).border(1, false).border(1, true).border(1, false);
+    b = b
+        .embed(0, finder) // top left
+        .embed({ x: -finder.width, y: 0 }, finder) // top right
+        .embed({ x: 0, y: -finder.height }, finder); // bottom left
+    b = b.rectSlice(1, size);
+    // Alignment patterns
+    const align = new Bitmap(1).rect(0, 1, true).border(1, false).border(1, true);
+    const alignPos = info.alignmentPatterns(ver);
+    for (const y of alignPos) {
+        for (const x of alignPos) {
+            if (b.data[y][x] !== undefined)
+                continue;
+            b.embed({ x: x - 2, y: y - 2 }, align); // center of pattern should be at position
+        }
+    }
+    // Timing patterns
+    b = b
+        .hLine({ x: 0, y: 6 }, Infinity, ({ x }, cur) => (cur === undefined ? x % 2 == 0 : cur))
+        .vLine({ x: 6, y: 0 }, Infinity, ({ y }, cur) => (cur === undefined ? y % 2 == 0 : cur));
+    // Format information
+    {
+        const bits = info.formatBits(ecc, maskIdx);
+        const getBit = (i) => !test && ((bits >> i) & 1) == 1;
+        // vertical
+        for (let i = 0; i < 6; i++)
+            b.data[i][8] = getBit(i); // right of top-left finder
+        // TODO: re-write as lines, like:
+        // b.vLine({ x: 8, y: 0 }, 6, ({ x, y }) => getBit(y));
+        for (let i = 6; i < 8; i++)
+            b.data[i + 1][8] = getBit(i); // after timing pattern
+        for (let i = 8; i < 15; i++)
+            b.data[size - 15 + i][8] = getBit(i); // right of bottom-left finder
+        // horizontal
+        for (let i = 0; i < 8; i++)
+            b.data[8][size - i - 1] = getBit(i); // under top-right finder
+        for (let i = 8; i < 9; i++)
+            b.data[8][15 - i - 1 + 1] = getBit(i); // VVV, after timing
+        for (let i = 9; i < 15; i++)
+            b.data[8][15 - i - 1] = getBit(i); // under top-left finder
+        b.data[size - 8][8] = !test; // bottom-left finder, right
+    }
+    // Version information
+    if (ver >= 7) {
+        const bits = info.versionBits(ver);
+        for (let i = 0; i < 18; i += 1) {
+            const bit = !test && ((bits >> i) & 1) == 1;
+            const x = Math.floor(i / 3);
+            const y = (i % 3) + size - 8 - 3;
+            // two copies
+            b.data[x][y] = bit;
+            b.data[y][x] = bit;
+        }
+    }
+    return b;
+}
+// zigzag: bottom->top && top->bottom
+function zigzag(tpl, maskIdx, fn) {
+    const size = tpl.height;
+    const pattern = PATTERNS[maskIdx];
+    // zig-zag pattern
+    let dir = -1;
+    let y = size - 1;
+    // two columns at time
+    for (let xOffset = size - 1; xOffset > 0; xOffset -= 2) {
+        if (xOffset == 6)
+            xOffset = 5; // skip vertical timing pattern
+        for (;; y += dir) {
+            for (let j = 0; j < 2; j += 1) {
+                const x = xOffset - j;
+                if (tpl.data[y][x] !== undefined)
+                    continue; // skip already written elements
+                fn(x, y, pattern(x, y));
+            }
+            if (y + dir < 0 || y + dir >= size)
+                break;
+        }
+        dir = -dir; // change direction
+    }
+}
+// NOTE: byte encoding is just representation, QR works with strings only. Most decoders will fail on raw byte array,
+// since they expect unicode or other text encoding inside bytes
+function detectType(str) {
+    let type = 'numeric';
+    for (let x of str) {
+        if (info.alphabet.numeric.has(x))
+            continue;
+        type = 'alphanumeric';
+        if (!info.alphabet.alphanumerc.has(x))
+            return 'byte';
+    }
+    return type;
+}
+/**
+ * @example utf8ToBytes('abc') // new Uint8Array([97, 98, 99])
+ */
+function utf8ToBytes(str) {
+    if (typeof str !== 'string')
+        throw new Error(`utf8ToBytes expected string, got ${typeof str}`);
+    return new Uint8Array(new TextEncoder().encode(str)); // https://bugzil.la/1681809
+}
+function encode(ver, ecc, data, type) {
+    let encoded = '';
+    let dataLen = data.length;
+    if (type === 'numeric') {
+        const t = info.alphabet.numeric.decode(data.split(''));
+        const n = t.length;
+        for (let i = 0; i < n - 2; i += 3)
+            encoded += bin(t[i] * 100 + t[i + 1] * 10 + t[i + 2], 10);
+        if (n % 3 === 1) {
+            encoded += bin(t[n - 1], 4);
+        }
+        else if (n % 3 === 2) {
+            encoded += bin(t[n - 2] * 10 + t[n - 1], 7);
+        }
+    }
+    else if (type === 'alphanumeric') {
+        const t = info.alphabet.alphanumerc.decode(data.split(''));
+        const n = t.length;
+        for (let i = 0; i < n - 1; i += 2)
+            encoded += bin(t[i] * 45 + t[i + 1], 11);
+        if (n % 2 == 1)
+            encoded += bin(t[n - 1], 6); // pad if odd number of chars
+    }
+    else if (type === 'byte') {
+        const utf8 = utf8ToBytes(data);
+        dataLen = utf8.length;
+        encoded = Array.from(utf8)
+            .map((i) => bin(i, 8))
+            .join('');
+    }
+    else {
+        throw new Error('encode: unsupported type');
+    }
+    const { capacity } = info.capacity(ver, ecc);
+    const len = bin(dataLen, info.lengthBits(ver, type));
+    let bits = info.modeBits[type] + len + encoded;
+    if (bits.length > capacity)
+        throw new Error('Capacity overflow');
+    // Terminator
+    bits += '0'.repeat(Math.min(4, Math.max(0, capacity - bits.length)));
+    // Pad bits string untill full byte
+    if (bits.length % 8)
+        bits += '0'.repeat(8 - (bits.length % 8));
+    // Add padding until capacity is full
+    const padding = '1110110000010001';
+    for (let idx = 0; bits.length !== capacity; idx++)
+        bits += padding[idx % padding.length];
+    // Convert a bitstring to array of bytes
+    const bytes = Uint8Array.from(bits.match(/(.{8})/g).map((i) => Number(`0b${i}`)));
+    return interleave(ver, ecc).encode(bytes);
+}
+// DRAW
+function drawQR(ver, ecc, data, maskIdx, test = false) {
+    const b = drawTemplate(ver, ecc, maskIdx, test);
+    let i = 0;
+    const need = 8 * data.length;
+    zigzag(b, maskIdx, (x, y, mask) => {
+        let value = false;
+        if (i < need) {
+            value = ((data[i >>> 3] >> ((7 - i) & 7)) & 1) !== 0;
+            i++;
+        }
+        b.data[y][x] = value !== mask; // !== as xor
+    });
+    if (i !== need)
+        throw new Error('QR: bytes left after draw');
+    return b;
+}
+function penalty(bm) {
+    const inverse = bm.inverse();
+    // Adjacent modules in row/column in same | No. of modules = (5 + i) color
+    const sameColor = (row) => {
+        let res = 0;
+        for (let i = 0, same = 1, last = undefined; i < row.length; i++) {
+            if (last === row[i]) {
+                same++;
+                if (i !== row.length - 1)
+                    continue; // handle last element
+            }
+            if (same >= 5)
+                res += 3 + (same - 5);
+            last = row[i];
+            same = 1;
+        }
+        return res;
+    };
+    let adjacent = 0;
+    bm.data.forEach((row) => (adjacent += sameColor(row)));
+    inverse.data.forEach((column) => (adjacent += sameColor(column)));
+    // Block of modules in same color (Block size = 2x2)
+    let box = 0;
+    let b = bm.data;
+    const lastW = bm.width - 1;
+    const lastH = bm.height - 1;
+    for (let x = 0; x < lastW; x++) {
+        for (let y = 0; y < lastH; y++) {
+            const x1 = x + 1;
+            const y1 = y + 1;
+            if (b[x][y] === b[x1][y] && b[x1][y] === b[x][y1] && b[x1][y] === b[x1][y1]) {
+                box += 3;
+            }
+        }
+    }
+    // 1:1:3:1:1 ratio (dark:light:dark:light:dark) pattern in row/column, preceded or followed by light area 4 modules wide
+    const finderPattern = (row) => {
+        const finderPattern = [true, false, true, true, true, false, true]; // dark:light:dark:light:dark
+        const lightPattern = [false, false, false, false]; // light area 4 modules wide
+        const p1 = [...finderPattern, ...lightPattern];
+        const p2 = [...lightPattern, ...finderPattern];
+        let res = 0;
+        for (let i = 0; i < row.length; i++) {
+            if (includesAt(row, p1, i))
+                res += 40;
+            if (includesAt(row, p2, i))
+                res += 40;
+        }
+        return res;
+    };
+    let finder = 0;
+    for (const row of bm.data)
+        finder += finderPattern(row);
+    for (const column of inverse.data)
+        finder += finderPattern(column);
+    // Proportion of dark modules in entire symbol
+    // Add 10 points to a deviation of 5% increment or decrement in the proportion
+    // ratio of dark module from the referential 50%
+    let darkPixels = 0;
+    bm.rectRead(0, Infinity, (_c, val) => (darkPixels += val ? 1 : 0));
+    const darkPercent = (darkPixels / (bm.height * bm.width)) * 100;
+    const dark = 10 * Math.floor(Math.abs(darkPercent - 50) / 5);
+    return adjacent + box + finder + dark;
+}
+// Selects best mask according to penalty, if no mask is provided
+function drawQRBest(ver, ecc, data, maskIdx) {
+    if (maskIdx === undefined) {
+        const bestMask = best();
+        for (let mask = 0; mask < PATTERNS.length; mask++)
+            bestMask.add(penalty(drawQR(ver, ecc, data, mask, true)), mask);
+        maskIdx = bestMask.get();
+    }
+    if (maskIdx === undefined)
+        throw new Error('Cannot find mask'); // Should never happen
+    return drawQR(ver, ecc, data, maskIdx);
+}
+function validateECC(ec) {
+    if (!exports.ECMode.includes(ec))
+        throw new Error(`Invalid error correction mode=${ec}. Expected: ${exports.ECMode}`);
+}
+function validateEncoding(enc) {
+    if (!exports.Encoding.includes(enc))
+        throw new Error(`Encoding: invalid mode=${enc}. Expected: ${exports.Encoding}`);
+    if (enc === 'kanji' || enc === 'eci')
+        throw new Error(`Encoding: ${enc} is not supported (yet?).`);
+}
+function validateMask(mask) {
+    if (![0, 1, 2, 3, 4, 5, 6, 7].includes(mask) || !PATTERNS[mask])
+        throw new Error(`Invalid mask=${mask}. Expected number [0..7]`);
+}
+function encodeQR(text, output = 'raw', opts = {}) {
+    const ecc = opts.ecc !== undefined ? opts.ecc : 'medium';
+    validateECC(ecc);
+    const encoding = opts.encoding !== undefined ? opts.encoding : detectType(text);
+    validateEncoding(encoding);
+    if (opts.mask !== undefined)
+        validateMask(opts.mask);
+    let ver = opts.version;
+    let data, err = new Error('Unknown error');
+    if (ver !== undefined) {
+        validateVersion(ver);
+        data = encode(ver, ecc, text, encoding);
+    }
+    else {
+        // If no version is provided, try to find smallest one which fits
+        // Currently just scans all version, can be significantly speedup if needed
+        for (let i = 1; i <= 40; i++) {
+            try {
+                data = encode(i, ecc, text, encoding);
+                ver = i;
+                break;
+            }
+            catch (e) {
+                err = e;
+            }
+        }
+    }
+    if (!ver || !data)
+        throw err;
+    let res = drawQRBest(ver, ecc, data, opts.mask);
+    res.assertDrawn();
+    const border = opts.border === undefined ? 2 : opts.border;
+    if (!Number.isSafeInteger(border))
+        throw new Error(`invalid border type=${typeof border}`);
+    res = res.border(border, false); // Add border
+    if (opts.scale !== undefined)
+        res = res.scale(opts.scale); // Scale image
+    if (output === 'raw')
+        return res.data;
+    else if (output === 'ascii')
+        return res.toASCII();
+    else if (output === 'svg')
+        return res.toSVG();
+    else if (output === 'gif')
+        return res.toGIF();
+    else if (output === 'term')
+        return res.toTerm();
+    else
+        throw new Error(`Unknown output: ${output}`);
+}
+exports.default = encodeQR;
+exports.utils = {
+    best,
+    bin,
+    drawTemplate,
+    fillArr,
+    info,
+    interleave,
+    validateVersion,
+    zigzag,
+};
+// Unsafe API utils, exported only for tests
+exports._tests = {
+    Bitmap,
+    info,
+    detectType,
+    encode,
+    drawQR,
+    penalty,
+    PATTERNS,
+};
+// Type tests
+// const o1 = qr('test', 'ascii');
+// const o2 = qr('test', 'raw');
+// const o3 = qr('test', 'gif');
+// const o4 = qr('test', 'svg');
+// const o5 = qr('test', 'term');
+return encodeQR;
+})();
+</script>
+<script>
+'use strict';
+
+// EPC069-12 (v2.1 / Version 002) SEPA Credit Transfer QR (GiroCode) validation & payload builder.
+const SEPA_IBAN_LENGTHS = Object.freeze({
+  AD: 24, AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22,
+  DK: 18, EE: 20, ES: 24, FI: 18, FR: 27, GB: 22, GI: 23, GR: 27,
+  HR: 21, HU: 28, IE: 22, IS: 26, IT: 27, LI: 21, LT: 20, LU: 20,
+  LV: 21, MC: 27, MT: 31, NL: 18, NO: 15, PL: 28, PT: 25, RO: 24,
+  SE: 24, SI: 19, SK: 24, SM: 27, VA: 22
+});
+
+const textEncoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+
+function utf8ByteLength(str) {
+  const s = String(str ?? '');
+  if (textEncoder) return textEncoder.encode(s).length;
+  let bytes = 0;
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code < 0x80) bytes += 1;
+    else if (code < 0x800) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff) { bytes += 4; i++; }
+    else bytes += 3;
+  }
+  return bytes;
+}
+
+function sanitizeLine(str) {
+  return String(str ?? '').replace(/[\r\n\t]+/g, ' ').trim();
+}
+
+function mod97(input) {
+  let remainder = 0;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    if (ch >= 48 && ch <= 57) {
+      remainder = (remainder * 10 + (ch - 48)) % 97;
+    } else if (ch >= 65 && ch <= 90) {
+      const val = ch - 55;
+      remainder = (remainder * 100 + val) % 97;
+    } else {
+      return -1;
+    }
+  }
+  return remainder;
+}
+
+function normalizeIban(raw) {
+  return String(raw ?? '').replace(/\s+/g, '').toUpperCase();
+}
+
+function formatIban(raw) {
+  const clean = normalizeIban(raw);
+  return clean.replace(/(.{4})(?=.)/g, '$1 ');
+}
+
+function validateIban(raw) {
+  const iban = normalizeIban(raw);
+  if (!iban) return { ok: false, iban: '', country: '', errorCode: 'empty' };
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(iban)) {
+    return { ok: false, iban, country: iban.slice(0, 2), errorCode: 'chars' };
+  }
+  const country = iban.slice(0, 2);
+  const expectedLength = SEPA_IBAN_LENGTHS[country];
+  if (!expectedLength) {
+    return { ok: false, iban, country, errorCode: 'nonSepa' };
+  }
+  if (iban.length !== expectedLength) {
+    return {
+      ok: false,
+      iban,
+      country,
+      expectedLength,
+      actualLength: iban.length,
+      errorCode: 'length'
+    };
+  }
+  if (country === 'DE' && !/^DE\d{20}$/.test(iban)) {
+    return { ok: false, iban, country, errorCode: 'chars' };
+  }
+  const rearranged = iban.slice(4) + iban.slice(0, 4);
+  if (mod97(rearranged) !== 1) {
+    return { ok: false, iban, country, errorCode: 'checksum' };
+  }
+  return { ok: true, iban, country, expectedLength, errorCode: null };
+}
+
+function normalizeBic(raw) {
+  return String(raw ?? '').replace(/\s+/g, '').toUpperCase();
+}
+
+function validateBic(raw) {
+  const bic = normalizeBic(raw);
+  if (!bic) return { ok: true, bic: '', empty: true, errorCode: null };
+  if (!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) {
+    return { ok: false, bic, empty: false, errorCode: 'format' };
+  }
+  return { ok: true, bic, empty: false, errorCode: null };
+}
+
+function parseEurAmount(raw) {
+  const cleaned = String(raw ?? '')
+    .replace(/\u20ac|EUR/gi, '')
+    .replace(/\s+/g, '')
+    .trim();
+  if (!cleaned) return { ok: true, formatted: '', cents: null, errorCode: null };
+
+  let normalized = cleaned;
+  if (/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(cleaned)) {
+    normalized = cleaned.replaceAll('.', '').replace(',', '.');
+  } else if (/^\d{1,3}(?:,\d{3})+\.\d{1,2}$/.test(cleaned)) {
+    normalized = cleaned.replaceAll(',', '');
+  } else if (cleaned.includes(',') && !cleaned.includes('.')) {
+    normalized = cleaned.replace(',', '.');
+  } else if (cleaned.includes(',') && cleaned.includes('.')) {
+    return { ok: false, formatted: '', cents: null, errorCode: 'format' };
+  }
+
+  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) {
+    return { ok: false, formatted: '', cents: null, errorCode: 'format' };
+  }
+  const [wholeStr, fracStr = ''] = normalized.split('.');
+  const cents = BigInt(wholeStr) * 100n + BigInt(fracStr.padEnd(2, '0'));
+  if (cents < 1n || cents > 99999999999n) {
+    return { ok: false, formatted: '', cents: null, errorCode: 'range' };
+  }
+  const wholeOut = (cents / 100n).toString();
+  const fracOut = (cents % 100n).toString().padStart(2, '0');
+  return {
+    ok: true,
+    formatted: `EUR${wholeOut}.${fracOut}`,
+    displayNumber: `${wholeOut}.${fracOut}`,
+    cents,
+    errorCode: null
+  };
+}
+
+function validateRfReference(raw) {
+  const ref = String(raw ?? '').replace(/\s+/g, '').toUpperCase();
+  if (!ref) return { ok: true, ref: '', empty: true, errorCode: null };
+  if (!/^RF\d{2}[A-Z0-9]{1,21}$/.test(ref)) {
+    return { ok: false, ref, empty: false, errorCode: 'format' };
+  }
+  if (mod97(ref.slice(4) + ref.slice(0, 4)) !== 1) {
+    return { ok: false, ref, empty: false, errorCode: 'checksum' };
+  }
+  return { ok: true, ref, empty: false, errorCode: null };
+}
+
+function validatePurpose(raw) {
+  const purpose = String(raw ?? '').replace(/\s+/g, '').toUpperCase();
+  if (!purpose) return { ok: true, purpose: '', empty: true, errorCode: null };
+  if (!/^[A-Z]{4}$/.test(purpose)) {
+    return { ok: false, purpose, empty: false, errorCode: 'format' };
+  }
+  return { ok: true, purpose, empty: false, errorCode: null };
+}
+
+function buildEpcPayload(fields) {
+  const recipient = sanitizeLine(fields?.recipient);
+  const ibanCheck = validateIban(fields?.iban);
+  const bicCheck = validateBic(fields?.bic);
+  const amountCheck = parseEurAmount(fields?.amount);
+  const purposeCheck = validatePurpose(fields?.purpose);
+  const rfCheck = validateRfReference(fields?.rfRef);
+  const remittance = sanitizeLine(fields?.remittance);
+  const info = sanitizeLine(fields?.info);
+
+  const errors = [];
+  if (!recipient) errors.push({ field: 'recipient', code: 'empty' });
+  else if (recipient.length > 70) errors.push({ field: 'recipient', code: 'length' });
+
+  if (!ibanCheck.ok) errors.push({ field: 'iban', code: ibanCheck.errorCode, detail: ibanCheck });
+  if (!bicCheck.ok) errors.push({ field: 'bic', code: bicCheck.errorCode });
+  if (!amountCheck.ok) errors.push({ field: 'amount', code: amountCheck.errorCode });
+  if (!purposeCheck.ok) errors.push({ field: 'purpose', code: purposeCheck.errorCode });
+  if (!rfCheck.ok) errors.push({ field: 'rfRef', code: rfCheck.errorCode });
+
+  if (!rfCheck.empty && remittance) {
+    errors.push({ field: 'remittance', code: 'exclusiveWithRf' });
+  }
+  if (remittance.length > 140) {
+    errors.push({ field: 'remittance', code: 'length' });
+  }
+  if (info.length > 70) {
+    errors.push({ field: 'info', code: 'length' });
+  }
+
+  const lines = [
+    'BCD',
+    '002',
+    '1',
+    'SCT',
+    bicCheck.bic,
+    recipient,
+    ibanCheck.iban,
+    amountCheck.formatted,
+    purposeCheck.purpose,
+    rfCheck.ref,
+    rfCheck.empty ? remittance : '',
+    info
+  ];
+
+  let lastNonEmpty = 6; // Keep at least lines 1..7 (through IBAN)
+  for (let i = lines.length - 1; i >= 7; i--) {
+    if (lines[i]) {
+      lastNonEmpty = i;
+      break;
+    }
+  }
+  const payload = lines.slice(0, lastNonEmpty + 1).join('\n');
+  const byteLength = utf8ByteLength(payload);
+  if (byteLength > 331) {
+    errors.push({ field: 'payload', code: 'byteLimit', byteLength });
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    payload,
+    byteLength,
+    lines: lines.slice(0, lastNonEmpty + 1),
+    normalized: {
+      recipient,
+      iban: ibanCheck.iban,
+      ibanFormatted: formatIban(ibanCheck.iban),
+      country: ibanCheck.country,
+      bic: bicCheck.bic,
+      amount: amountCheck.formatted,
+      displayNumber: amountCheck.displayNumber || '',
+      purpose: purposeCheck.purpose,
+      rfRef: rfCheck.ref,
+      remittance: rfCheck.empty ? remittance : '',
+      info
+    }
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    SEPA_IBAN_LENGTHS,
+    utf8ByteLength,
+    sanitizeLine,
+    normalizeIban,
+    formatIban,
+    validateIban,
+    normalizeBic,
+    validateBic,
+    parseEurAmount,
+    validateRfReference,
+    validatePurpose,
+    buildEpcPayload
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'de-sepa-qr.language';
+const DRAFT_KEY = 'de-sepa-qr.draft';
+const SAVED_KEY = 'de-sepa-qr.recipients';
+const MAX_SAVED = 8;
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+
+const FIELD_IDS = ['recipient', 'iban', 'bic', 'amount', 'remittance', 'purpose', 'rfRef', 'info'];
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:de-sepa-qr:v002:' + LANG_KEY)); } catch {}
+
+let toastTimer = 0;
+let undoSnapshot = null;
+let currentMatrix = null;
+let currentResult = null;
+let currentSvgMarkup = '';
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function t(key, vars = {}) {
+  const dict = messages[currentLang()] || messages.en;
+  let text = dict[key] ?? messages.en[key] ?? key;
+  for (const [k, v] of Object.entries(vars)) {
+    text = text.replaceAll(`{${k}}`, String(v));
+  }
+  return text;
+}
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.onUndo && toastUndo) {
+    toastUndo.hidden = false;
+    toastUndo.textContent = t('undoBtn');
+    toastUndo.onclick = () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      options.onUndo();
+    };
+    toast.classList.add('has-action');
+  } else if (toastUndo) {
+    toastUndo.hidden = true;
+    toastUndo.onclick = null;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  const duration = options.durationMs ?? (options.onUndo ? 5000 : 1800);
+  toastTimer = setTimeout(hideToast, duration);
+}
+
+function hideToast() {
+  if (!toast) return;
+  toast.classList.remove('show', 'has-action');
+  if (toastUndo) {
+    toastUndo.hidden = true;
+    toastUndo.onclick = null;
+  }
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function renderBoldText(node, text) {
+  node.replaceChildren();
+  const parts = String(text ?? '').split(/\*\*([^*]+)\*\*/g);
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = parts[i];
+      node.append(strong);
+    } else {
+      node.append(document.createTextNode(parts[i]));
+    }
+  }
+}
+
+function readFields() {
+  const out = {};
+  for (const id of FIELD_IDS) out[id] = el(id)?.value ?? '';
+  return out;
+}
+
+function writeFields(data) {
+  for (const id of FIELD_IDS) {
+    const input = el(id);
+    if (input) input.value = typeof data?.[id] === 'string' ? data[id] : '';
+  }
+}
+
+function saveDraft() {
+  try {
+    const payload = { schemaVersion: 1, fields: readFields() };
+    localStorage.setItem('archive:de-sepa-qr:v002:' + DRAFT_KEY, JSON.stringify(payload));
+  } catch {}
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem('archive:de-sepa-qr:v002:' + DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !parsed.fields || typeof parsed.fields !== 'object') return null;
+    return parsed.fields;
+  } catch {
+    return null;
+  }
+}
+
+function loadSavedRecipients() {
+  try {
+    const raw = localStorage.getItem('archive:de-sepa-qr:v002:' + SAVED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.items) ? parsed.items : [];
+    return list.filter(item =>
+      item && typeof item.recipient === 'string' && typeof item.iban === 'string'
+    ).slice(0, MAX_SAVED);
+  } catch {
+    return [];
+  }
+}
+
+function storeSavedRecipients(items) {
+  try {
+    localStorage.setItem('archive:de-sepa-qr:v002:' + SAVED_KEY, JSON.stringify({ schemaVersion: 1, items: items.slice(0, MAX_SAVED) }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function renderSavedRecipients() {
+  const bar = el('savedBar');
+  const listEl = el('savedList');
+  if (!bar || !listEl) return;
+  const items = loadSavedRecipients();
+  listEl.replaceChildren();
+  bar.hidden = items.length === 0;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const chip = document.createElement('div');
+    chip.className = 'saved-chip';
+
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'chip-load';
+    loadBtn.textContent = item.recipient;
+    loadBtn.title = `${item.recipient} · ${formatIban(item.iban)}`;
+    loadBtn.addEventListener('click', () => {
+      el('recipient').value = item.recipient;
+      el('iban').value = formatIban(item.iban);
+      el('bic').value = item.bic || '';
+      saveDraft();
+      updateAll();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'chip-del';
+    delBtn.textContent = '×';
+    delBtn.setAttribute('aria-label', t('removeSavedAria', { name: item.recipient }));
+    delBtn.addEventListener('click', () => {
+      const next = loadSavedRecipients().filter((_, idx) => idx !== i);
+      storeSavedRecipients(next);
+      renderSavedRecipients();
+      showToast(t('toastRemovedRecipient'));
+    });
+
+    chip.append(loadBtn, delBtn);
+    listEl.append(chip);
+  }
+}
+
+function buildSvgFromMatrix(matrix, ariaLabel) {
+  const size = matrix.length;
+  let path = '';
+  for (let y = 0; y < size; y++) {
+    const row = matrix[y];
+    let x = 0;
+    while (x < size) {
+      if (!row[x]) { x++; continue; }
+      let run = 1;
+      while (x + run < size && row[x + run]) run++;
+      path += `M${x} ${y}h${run}v1h-${run}z`;
+      x += run;
+    }
+  }
+  const escapedLabel = String(ariaLabel || 'SEPA GiroCode')
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="${escapedLabel}">` +
+    `<rect width="${size}" height="${size}" fill="#ffffff"/>` +
+    `<path d="${path}" fill="#000000"/>` +
+    `</svg>`;
+}
+
+function formatError(err) {
+  if (!err) return '';
+  switch (`${err.field}:${err.code}`) {
+    case 'recipient:empty': return t('errRecipientEmpty');
+    case 'recipient:length': return t('errRecipientLength');
+    case 'iban:empty': return t('errIbanEmpty');
+    case 'iban:chars': return t('errIbanChars');
+    case 'iban:nonSepa': return t('errIbanNonSepa', { country: err.detail?.country || '??' });
+    case 'iban:length': return t('errIbanLength', {
+      country: err.detail?.country || '',
+      expected: err.detail?.expectedLength ?? '',
+      actual: err.detail?.actualLength ?? ''
+    });
+    case 'iban:checksum': return t('errIbanChecksum');
+    case 'bic:format': return t('errBicFormat');
+    case 'amount:format': return t('errAmountFormat');
+    case 'amount:range': return t('errAmountRange');
+    case 'purpose:format': return t('errPurposeFormat');
+    case 'rfRef:format': return t('errRfFormat');
+    case 'rfRef:checksum': return t('errRfChecksum');
+    case 'remittance:exclusiveWithRf': return t('errRemittanceExclusive');
+    case 'remittance:length': return t('errRemittanceLength');
+    case 'info:length': return t('errInfoLength');
+    case 'payload:byteLimit': return t('errByteLimit', { bytes: err.byteLength ?? '' });
+    default: return '';
+  }
+}
+
+function setFieldError(inputId, errId, message, show) {
+  const input = el(inputId);
+  const errEl = el(errId);
+  if (input) input.setAttribute('aria-invalid', show && message ? 'true' : 'false');
+  if (errEl) {
+    errEl.hidden = !(show && message);
+    errEl.textContent = show && message ? message : '';
+  }
+}
+
+function updateAll() {
+  const fields = readFields();
+  const recipientTrim = sanitizeLine(fields.recipient);
+  const remittanceTrim = sanitizeLine(fields.remittance);
+  const infoTrim = sanitizeLine(fields.info);
+
+  el('recipientCount').textContent = t('charsCounter', { count: recipientTrim.length, max: 70 });
+  el('remittanceCount').textContent = t('charsCounter', { count: remittanceTrim.length, max: 140 });
+  el('infoCount').textContent = t('charsCounter', { count: infoTrim.length, max: 70 });
+
+  const result = buildEpcPayload(fields);
+  currentResult = result;
+  el('bytesBadge').textContent = t('bytesCounter', { bytes: result.byteLength });
+  el('payloadPreview').textContent = result.payload;
+
+  const byField = new Map();
+  for (const err of result.errors) {
+    if (!byField.has(err.field)) byField.set(err.field, err);
+  }
+
+  const hasRecipientInput = fields.recipient.trim().length > 0;
+  const hasIbanInput = fields.iban.trim().length > 0;
+  const hasBicInput = fields.bic.trim().length > 0;
+  const hasAmountInput = fields.amount.trim().length > 0;
+  const hasPurposeInput = fields.purpose.trim().length > 0;
+  const hasRfInput = fields.rfRef.trim().length > 0;
+  const hasRemittanceInput = fields.remittance.trim().length > 0;
+  const hasInfoInput = fields.info.trim().length > 0;
+
+  setFieldError('recipient', 'recipientErr', formatError(byField.get('recipient')), hasRecipientInput);
+  setFieldError('iban', 'ibanErr', formatError(byField.get('iban')), hasIbanInput);
+  setFieldError('bic', 'bicErr', formatError(byField.get('bic')), hasBicInput);
+  setFieldError('amount', 'amountErr', formatError(byField.get('amount')), hasAmountInput);
+  setFieldError('purpose', 'purposeErr', formatError(byField.get('purpose')), hasPurposeInput);
+  setFieldError('rfRef', 'rfErr', formatError(byField.get('rfRef')), hasRfInput);
+  setFieldError('remittance', 'remittanceErr', formatError(byField.get('remittance')), hasRemittanceInput);
+  setFieldError('info', 'infoErr', formatError(byField.get('info')), hasInfoInput);
+
+  const payloadErr = byField.get('payload');
+  const payloadErrEl = el('payloadErr');
+  if (payloadErrEl) {
+    payloadErrEl.hidden = !payloadErr;
+    payloadErrEl.textContent = payloadErr ? formatError(payloadErr) : '';
+  }
+
+  const ibanPill = el('ibanStatus');
+  if (hasIbanInput && !byField.has('iban')) {
+    ibanPill.hidden = false;
+    ibanPill.textContent = t('statusValidIban', { country: result.normalized.country });
+  } else {
+    ibanPill.hidden = true;
+  }
+
+  const bicPill = el('bicStatus');
+  if (hasBicInput && !byField.has('bic')) {
+    bicPill.hidden = false;
+    bicPill.textContent = t('statusValidBic');
+  } else {
+    bicPill.hidden = true;
+  }
+
+  const amountPill = el('amountStatus');
+  if (hasAmountInput && !byField.has('amount') && result.normalized.amount) {
+    amountPill.hidden = false;
+    amountPill.textContent = t('statusValidAmount', { amount: result.normalized.amount });
+  } else {
+    amountPill.hidden = true;
+  }
+
+  const rfPill = el('rfStatus');
+  if (hasRfInput && !byField.has('rfRef')) {
+    rfPill.hidden = false;
+    rfPill.textContent = t('statusValidRf');
+  } else {
+    rfPill.hidden = true;
+  }
+
+  const qrEmpty = el('qrEmpty');
+  const qrBox = el('qrBox');
+  const qrSummary = el('qrSummary');
+  const exportButtons = ['downloadSvg', 'downloadPng', 'shareBtn', 'copyEpcBtn'];
+
+  if (result.ok && typeof QrEncode === 'function') {
+    try {
+      const matrix = QrEncode(result.payload, 'raw', { ecc: 'medium', border: 4 });
+      currentMatrix = matrix;
+      const svg = buildSvgFromMatrix(matrix, t('qrAlt', { name: result.normalized.recipient }));
+      currentSvgMarkup = '<?xml version="1.0" encoding="UTF-8"?>\n' + svg + '\n';
+      qrBox.innerHTML = svg;
+      qrEmpty.hidden = true;
+      qrBox.hidden = false;
+
+      el('summaryRecipient').textContent = result.normalized.recipient;
+      el('summaryIban').textContent = result.normalized.ibanFormatted + (result.normalized.bic ? ` · ${result.normalized.bic}` : '');
+      const amtEl = el('summaryAmount');
+      if (result.normalized.displayNumber) {
+        amtEl.hidden = false;
+        amtEl.textContent = `EUR ${result.normalized.displayNumber}`;
+      } else {
+        amtEl.hidden = true;
+        amtEl.textContent = '';
+      }
+      qrSummary.hidden = false;
+
+      for (const id of exportButtons) el(id).disabled = false;
+      return;
+    } catch {
+      // Fall through to empty state if QR encoding fails unexpectedly.
+    }
+  }
+
+  currentMatrix = null;
+  currentSvgMarkup = '';
+  qrBox.replaceChildren();
+  qrBox.hidden = true;
+  qrEmpty.hidden = false;
+  qrSummary.hidden = true;
+  for (const id of exportButtons) el(id).disabled = true;
+}
+
+function safeFileSlug(name) {
+  const ascii = String(name || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32);
+  return ascii ? `girocode-${ascii}` : 'girocode';
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename);
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function renderPngBlob(matrix) {
+  return new Promise((resolve, reject) => {
+    const size = matrix.length;
+    const scale = Math.max(8, Math.floor(1024 / size));
+    const px = size * scale;
+    const canvas = document.createElement('canvas');
+    canvas.width = px;
+    canvas.height = px;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return reject(Error('Canvas unavailable'));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = '#000000';
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (matrix[y][x]) ctx.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+    canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(Error('PNG export failed'));
+    }, 'image/png');
+  });
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function buildShareSummary(res) {
+  const lines = [
+    'SEPA GiroCode (EPC069-12)',
+    `${t('recipientLabel')}: ${res.normalized.recipient}`,
+    `IBAN: ${res.normalized.ibanFormatted}`
+  ];
+  if (res.normalized.bic) lines.push(`BIC: ${res.normalized.bic}`);
+  if (res.normalized.displayNumber) lines.push(`EUR: ${res.normalized.displayNumber}`);
+  if (res.normalized.rfRef) lines.push(`RF: ${res.normalized.rfRef}`);
+  else if (res.normalized.remittance) lines.push(`${t('remittanceLabel')}: ${res.normalized.remittance}`);
+  return lines.join('\n');
+}
+
+function translate() {
+  const code = currentLang();
+  const dict = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = code === 'de' ? 'SEPA GiroCode (DE)' : 'SEPA GiroCode (DE)';
+  language.options[0].textContent = dict.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    el(id)?.setAttribute('aria-label', dict[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (dict[key] !== undefined) node.textContent = dict[key];
+  }
+  for (const node of document.querySelectorAll('[data-rich]')) {
+    const key = node.dataset.rich;
+    if (dict[key] !== undefined) renderBoldText(node, dict[key]);
+  }
+  const placeholders = {
+    recipient: 'recipientPlaceholder',
+    iban: 'ibanPlaceholder',
+    bic: 'bicPlaceholder',
+    amount: 'amountPlaceholder',
+    remittance: 'remittancePlaceholder',
+    purpose: 'purposePlaceholder',
+    rfRef: 'rfRefPlaceholder',
+    info: 'infoPlaceholder'
+  };
+  for (const [id, key] of Object.entries(placeholders)) {
+    const input = el(id);
+    if (input && dict[key]) input.placeholder = dict[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'de-sepa-qr', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderSavedRecipients();
+  updateAll();
+}
+
+el('version').textContent = `${RELEASE} · Beta`;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) {
+  language.add(new Option(text.name, code));
+}
+
+language.addEventListener('change', () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:de-sepa-qr:v002:' + LANG_KEY, choice);
+    else localStorage.removeItem('archive:de-sepa-qr:v002:' + LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+});
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('help').addEventListener('click', () => dialog?.showModal());
+
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === '?' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) {
+    event.preventDefault();
+    if (dialog?.open) dialog.close();
+    else dialog?.showModal();
+  }
+});
+
+for (const id of FIELD_IDS) {
+  const input = el(id);
+  if (!input) continue;
+  input.addEventListener('input', () => {
+    saveDraft();
+    updateAll();
+  });
+}
+
+el('iban').addEventListener('blur', () => {
+  const input = el('iban');
+  const norm = normalizeIban(input.value);
+  if (norm) {
+    input.value = formatIban(norm);
+    saveDraft();
+    updateAll();
+  }
+});
+
+el('bic').addEventListener('blur', () => {
+  const input = el('bic');
+  const norm = normalizeBic(input.value);
+  if (norm !== input.value) {
+    input.value = norm;
+    saveDraft();
+    updateAll();
+  }
+});
+
+el('sampleBtn').addEventListener('click', () => {
+  writeFields({
+    recipient: 'Musterverein e.V.',
+    iban: 'DE89 3704 0044 0532 0130 00',
+    bic: 'COBADEFFXXX',
+    amount: currentLang() === 'de' ? '25,00' : '25.00',
+    remittance: 'Mitgliedsbeitrag 2026',
+    purpose: '',
+    rfRef: '',
+    info: ''
+  });
+  saveDraft();
+  updateAll();
+  showToast(t('toastSampleLoaded'));
+});
+
+el('saveRecipientBtn').addEventListener('click', () => {
+  const recipient = sanitizeLine(el('recipient').value);
+  const ibanCheck = validateIban(el('iban').value);
+  const bicCheck = validateBic(el('bic').value);
+  if (!recipient || !ibanCheck.ok || !bicCheck.ok) {
+    showToast(t('toastNeedValid'));
+    return;
+  }
+  const existing = loadSavedRecipients().filter(item => item.iban !== ibanCheck.iban);
+  existing.unshift({ recipient, iban: ibanCheck.iban, bic: bicCheck.bic });
+  if (!storeSavedRecipients(existing)) {
+    showToast(t('toastStorageFull'));
+    return;
+  }
+  renderSavedRecipients();
+  showToast(t('toastSavedRecipient'));
+});
+
+el('clearBtn').addEventListener('click', () => {
+  const prev = readFields();
+  const hadData = Object.values(prev).some(v => v.trim().length > 0);
+  undoSnapshot = hadData ? prev : null;
+  writeFields({});
+  saveDraft();
+  updateAll();
+  if (hadData) {
+    showToast(t('toastCleared'), {
+      durationMs: 5000,
+      onUndo: () => {
+        if (!undoSnapshot) return;
+        writeFields(undoSnapshot);
+        undoSnapshot = null;
+        saveDraft();
+        updateAll();
+        showToast(t('toastRestored'));
+      }
+    });
+  } else {
+    showToast(t('toastCleared'));
+  }
+});
+
+el('downloadSvg').addEventListener('click', () => {
+  if (!currentResult?.ok || !currentSvgMarkup) return;
+  const blob = new Blob([currentSvgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+  triggerDownload(blob, `${safeFileSlug(currentResult.normalized.recipient)}.svg`);
+  showToast(t('toastSvgSaved'));
+});
+
+el('downloadPng').addEventListener('click', async () => {
+  if (!currentResult?.ok || !currentMatrix) return;
+  try {
+    const blob = await renderPngBlob(currentMatrix);
+    triggerDownload(blob, `${safeFileSlug(currentResult.normalized.recipient)}.png`);
+    showToast(t('toastPngSaved'));
+  } catch {
+    showToast(t('toastNeedValid'));
+  }
+});
+
+el('copyEpcBtn').addEventListener('click', async () => {
+  if (!currentResult?.ok) return;
+  const ok = await copyText(currentResult.payload);
+  showToast(ok ? t('toastCopiedEpc') : t('toastNeedValid'));
+});
+
+el('shareBtn').addEventListener('click', async () => {
+  if (!currentResult?.ok || !currentMatrix) return;
+  const summary = buildShareSummary(currentResult);
+  if (typeof navigator.share === 'function') {
+    try {
+      const pngBlob = await renderPngBlob(currentMatrix);
+      const fileName = `${safeFileSlug(currentResult.normalized.recipient)}.png`;
+      const file = new File([pngBlob], fileName, { type: 'image/png' });
+      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'SEPA GiroCode', text: summary });
+      } else {
+        await navigator.share({ title: 'SEPA GiroCode', text: summary });
+      }
+      showToast(t('toastShared'));
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(summary);
+  showToast(ok ? t('toastShareCopied') : t('toastNeedValid'));
+});
+
+window.addEventListener('error', () => {
+  showToast(t('toastStorageFull'));
+});
+
+window.addEventListener('unhandledrejection', () => {
+  showToast(t('toastStorageFull'));
+});
+
+const savedDraft = loadDraft();
+if (savedDraft) writeFields(savedDraft);
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'de-sepa-qr-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
