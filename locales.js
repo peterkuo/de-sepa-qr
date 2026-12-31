@@ -110,7 +110,8 @@ const messages = {
     "errInfoLength": "Hinweis darf maximal 70 Zeichen lang sein.",
     "errByteLimit": "Gesamte EPC-Nutzdaten überschreiten 331 Bytes ({bytes} Bytes).",
     "bytesCounter": "{bytes} / 331 Bytes",
-    "charsCounter": "{count} / {max}"
+    "charsCounter": "{count} / {max}",
+    "shareApp": "Diese App teilen"
   },
   "en": {
     "name": "English",
@@ -220,7 +221,8 @@ const messages = {
     "errInfoLength": "Beneficiary note cannot exceed 70 characters.",
     "errByteLimit": "Total EPC payload exceeds 331 bytes ({bytes} bytes).",
     "bytesCounter": "{bytes} / 331 bytes",
-    "charsCounter": "{count} / {max}"
+    "charsCounter": "{count} / {max}",
+    "shareApp": "Share this app"
   }
 };
 
